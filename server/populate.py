@@ -2,11 +2,12 @@ import csv
 import os
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
+import json
 
 app = Flask(__name__)
 basedir = os.path.abspath(os.path.dirname(__file__))
 
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'MusicApp.db')
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'Cultibase.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False 
 
 db = SQLAlchemy(app)
@@ -17,8 +18,6 @@ class Users(db.Model):
     email = db.Column(db.String(32), nullable=False, unique=True)
     role = db.Column(db.String(32), nullable=False)
     password = db.Column(db.String)
-    
-    ranches = db.relationship("Ranches", back_populates="owner")
     
 class Ranches(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -73,14 +72,14 @@ class Crews(db.Model):
     field_id = db.Column(db.Integer, db.ForeignKey('field_blocks.id', ondelete='RESTRICT'), nullable=False)
     work_date = db.Column(db.String)
     
-class Crew_Members(db.Model):
+class Crew_members(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     worker_id = db.Column(db.Integer, db.ForeignKey('workers.id', ondelete='RESTRICT'), nullable=False)
     crew_id = db.Column(db.Integer, db.ForeignKey('crews.id', ondelete='RESTRICT'), nullable=False)
     hours_worked = db.Column(db.Float, default=0.0)
     hours_approved_status = db.Column(db.String, default='Pending')
     
-class Chem_Applications(db.Model):
+class Chem_applications(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     inventory_id = db.Column(db.Integer, db.ForeignKey('inventories.id'), nullable=False)
     crew_member_id = db.Column(db.Integer, db.ForeignKey('crew_members.id'), nullable=False)
@@ -88,3 +87,27 @@ class Chem_Applications(db.Model):
     spray_end = db.Column(db.String, nullable=False)
     reentry_interval = db.Column(db.Integer, nullable=False, default=0)
     amount_applied = db.Column(db.Float)
+
+def load_json():
+    with open(os.path.join(basedir, 'seed.json')) as fh:
+        data = json.load(fh)
+
+    # (json key, Model)  — order is FK-safe: parents before children
+    PLAN = [
+        ('users', Users), ('almonds', Almonds), ('products', Products),
+        ('workers', Workers), ('ranches', Ranches), ('field_blocks', Field_blocks),
+        ('inventory', Inventories), ('field_plantings', Field_plantings),
+        ('crews', Crews), ('crew_members', Crew_members),
+        ('chem_applications', Chem_applications),
+    ]
+    for key, Model in PLAN:
+        db.session.bulk_insert_mappings(Model, data[key])   # one bulk insert per table
+        print(f'{key:20} {len(data[key])} rows')
+    db.session.commit()
+    print('done.')
+
+if __name__ == '__main__':
+    with app.app_context():
+        db.drop_all()
+        db.create_all()
+        load_json()

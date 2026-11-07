@@ -1,0 +1,1709 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "full_name": "John Smith",
+      "email": "jsmith@gmail.com",
+      "role": "Manager",
+      "password": "passworD123!"
+    },
+    {
+      "id": 2,
+      "full_name": "Fred Jacobs",
+      "email": "fredman@mail.com",
+      "role": "Supervisor",
+      "password": "HACKME90!"
+    },
+    {
+      "id": 3,
+      "full_name": "James Anderson",
+      "email": "JohnsonFamily@gmail.com",
+      "role": "Owner",
+      "password": "BlueBird77!"
+    },
+    {
+      "id": 4,
+      "full_name": "Robert Chen",
+      "email": "robertchen@chenfarms.com",
+      "role": "Owner",
+      "password": "Robert2024!"
+    },
+    {
+      "id": 5,
+      "full_name": "Sarah Connor",
+      "email": "sarah.connor@gmail.com",
+      "role": "Supervisor",
+      "password": "GreenLeaf99!"
+    },
+    {
+      "id": 6,
+      "full_name": "Michael Brown",
+      "email": "michael.brown@gmail.com",
+      "role": "Supervisor",
+      "password": "PurpleTree92!"
+    },
+    {
+      "id": 7,
+      "full_name": "Emily Davis",
+      "email": "emily.davis@gmail.com",
+      "role": "Supervisor",
+      "password": "Sarah2025!"
+    },
+    {
+      "id": 8,
+      "full_name": "David Martinez",
+      "email": "david.martinez@gmail.com",
+      "role": "Owner",
+      "password": "DavidPass123!"
+    },
+    {
+      "id": 9,
+      "full_name": "Jessica Taylor",
+      "email": "jessica.taylor@gmail.com",
+      "role": "Manager",
+      "password": "JessicaPass123!"
+    },
+    {
+      "id": 10,
+      "full_name": "Robert Johnson",
+      "email": "robert.johnson@gmail.com",
+      "role": "Supervisor",
+      "password": "Sophia2024!"
+    },
+    {
+      "id": 11,
+      "full_name": "Amanda Lewis",
+      "email": "amanda.lewis@gmail.com",
+      "role": "Supervisor",
+      "password": "SunnyDay2026!"
+    },
+    {
+      "id": 12,
+      "full_name": "Christopher Lee",
+      "email": "christopher.lee@gmail.com",
+      "role": "Supervisor",
+      "password": "Olivia5678!"
+    },
+    {
+      "id": 13,
+      "full_name": "Jennifer Walker",
+      "email": "jennifer.walker@gmail.com",
+      "role": "Manager",
+      "password": "Jennifer123!"
+    },
+    {
+      "id": 14,
+      "full_name": "Daniel Hall",
+      "email": "dhall@gmail.com",
+      "role": "Manager",
+      "password": "Daniel123!"
+    },
+    {
+      "id": 15,
+      "full_name": "Elizabeth Allen",
+      "email": "eallen@gmail.com",
+      "role": "Supervisor",
+      "password": "Jane3210!"
+    },
+    {
+      "id": 16,
+      "full_name": "Matthew Young",
+      "email": "myoung@gmail.com",
+      "role": "Supervisor",
+      "password": "MatthewPass123"
+    },
+    {
+      "id": 17,
+      "full_name": "Ashley King",
+      "email": "aking@gmail.com",
+      "role": "Supervisor",
+      "password": "AshleyPass123"
+    },
+    {
+      "id": 18,
+      "full_name": "Andrew Wright",
+      "email": "awright@gmail.com",
+      "role": "Supervisor",
+      "password": "David5678!"
+    },
+    {
+      "id": 19,
+      "full_name": "Stephanie Scott",
+      "email": "sscott@gmail.com",
+      "role": "Owner",
+      "password": "Springfield2026!"
+    },
+    {
+      "id": 20,
+      "full_name": "Joshua Green",
+      "email": "jgreen@gmail.com",
+      "role": "Manager",
+      "password": "James9876!"
+    },
+    {
+      "id": 21,
+      "full_name": "Megan Baker",
+      "email": "mbaker@gmail.com",
+      "role": "Supervisor",
+      "password": "Megan99!"
+    },
+    {
+      "id": 22,
+      "full_name": "Ryan Adams",
+      "email": "radams@gmail.com",
+      "role": "Manager",
+      "password": "Jessica2024!"
+    },
+    {
+      "id": 23,
+      "full_name": "Nicole Nelson",
+      "email": "nnelson@gmail.com",
+      "role": "Manager",
+      "password": "Christopher1234!"
+    },
+    {
+      "id": 24,
+      "full_name": "Brandon Carter",
+      "email": "bcarter@gmail.com",
+      "role": "Supervisor",
+      "password": "Brandon2024!"
+    },
+    {
+      "id": 25,
+      "full_name": "Alex Morgan",
+      "email": "amorgan@gmail.com",
+      "role": "Manager",
+      "password": "Alex2024!"
+    },
+    {
+      "id": 26,
+      "full_name": "Daniel Kim",
+      "email": "dkim@gmail.com",
+      "role": "Manager",
+      "password": "Ashley123!"
+    },
+    {
+      "id": 27,
+      "full_name": "Rachel Green",
+      "email": "rgreen@gmail.com",
+      "role": "Owner",
+      "password": "Rachel2026!"
+    },
+    {
+      "id": 28,
+      "full_name": "Christopher Lee",
+      "email": "clee@gmail.com",
+      "role": "Manager",
+      "password": "Chris2026!"
+    },
+    {
+      "id": 29,
+      "full_name": "Amanda White",
+      "email": "awhite@gmail.com",
+      "role": "Manager",
+      "password": "Andrew2026!"
+    },
+    {
+      "id": 30,
+      "full_name": "Michael Thompson",
+      "email": "mthompson@gmail.com",
+      "role": "Owner",
+      "password": "Spring2025!"
+    }
+  ],
+  "ranches": [
+    {
+      "id": 1,
+      "owner_id": 3,
+      "ranch_name": "Anderson Farms",
+      "location": "Fresno, California",
+      "total_acreage": null
+    },
+    {
+      "id": 2,
+      "owner_id": 4,
+      "ranch_name": "WW Ranch",
+      "location": "Bakersfield, California",
+      "total_acreage": null
+    },
+    {
+      "id": 3,
+      "owner_id": 8,
+      "ranch_name": "Night Ag",
+      "location": "Modesto, California",
+      "total_acreage": null
+    },
+    {
+      "id": 4,
+      "owner_id": 19,
+      "ranch_name": "Scott & Friends Co.",
+      "location": "Visalia, California",
+      "total_acreage": null
+    },
+    {
+      "id": 5,
+      "owner_id": 27,
+      "ranch_name": "Green Thumb Farms",
+      "location": "Merced, California",
+      "total_acreage": null
+    },
+    {
+      "id": 6,
+      "owner_id": 30,
+      "ranch_name": "MT Ranch",
+      "location": "Stockton, California",
+      "total_acreage": null
+    }
+  ],
+  "field_blocks": [
+    {
+      "id": 1,
+      "acreage": 1.5,
+      "ranch_id": 1,
+      "managers_id": 29
+    },
+    {
+      "id": 2,
+      "acreage": 1.5,
+      "ranch_id": 1,
+      "managers_id": 29
+    },
+    {
+      "id": 3,
+      "acreage": 1.5,
+      "ranch_id": 1,
+      "managers_id": 29
+    },
+    {
+      "id": 4,
+      "acreage": 1.5,
+      "ranch_id": 1,
+      "managers_id": 29
+    },
+    {
+      "id": 5,
+      "acreage": 1.5,
+      "ranch_id": 1,
+      "managers_id": 29
+    },
+    {
+      "id": 6,
+      "acreage": 1.5,
+      "ranch_id": 1,
+      "managers_id": 29
+    },
+    {
+      "id": 7,
+      "acreage": 1.5,
+      "ranch_id": 1,
+      "managers_id": 29
+    },
+    {
+      "id": 8,
+      "acreage": 1.5,
+      "ranch_id": 1,
+      "managers_id": 29
+    },
+    {
+      "id": 9,
+      "acreage": 1.5,
+      "ranch_id": 1,
+      "managers_id": 29
+    },
+    {
+      "id": 10,
+      "acreage": 1.5,
+      "ranch_id": 1,
+      "managers_id": 29
+    },
+    {
+      "id": 11,
+      "acreage": 10.0,
+      "ranch_id": 3,
+      "managers_id": 14
+    },
+    {
+      "id": 12,
+      "acreage": 20.0,
+      "ranch_id": 3,
+      "managers_id": 14
+    },
+    {
+      "id": 13,
+      "acreage": 5.0,
+      "ranch_id": 3,
+      "managers_id": 13
+    },
+    {
+      "id": 14,
+      "acreage": 10.0,
+      "ranch_id": 3,
+      "managers_id": 14
+    },
+    {
+      "id": 15,
+      "acreage": 40.0,
+      "ranch_id": 3,
+      "managers_id": 13
+    },
+    {
+      "id": 16,
+      "acreage": 30.0,
+      "ranch_id": 2,
+      "managers_id": 9
+    },
+    {
+      "id": 17,
+      "acreage": 30.0,
+      "ranch_id": 2,
+      "managers_id": 1
+    },
+    {
+      "id": 18,
+      "acreage": 20.0,
+      "ranch_id": 2,
+      "managers_id": 9
+    },
+    {
+      "id": 19,
+      "acreage": 40.0,
+      "ranch_id": 2,
+      "managers_id": 9
+    },
+    {
+      "id": 20,
+      "acreage": 50.0,
+      "ranch_id": 2,
+      "managers_id": 1
+    },
+    {
+      "id": 21,
+      "acreage": 40.0,
+      "ranch_id": 4,
+      "managers_id": 20
+    },
+    {
+      "id": 22,
+      "acreage": 10.0,
+      "ranch_id": 4,
+      "managers_id": 20
+    },
+    {
+      "id": 23,
+      "acreage": 20.0,
+      "ranch_id": 4,
+      "managers_id": 22
+    },
+    {
+      "id": 24,
+      "acreage": 15.0,
+      "ranch_id": 4,
+      "managers_id": 22
+    },
+    {
+      "id": 25,
+      "acreage": 34.0,
+      "ranch_id": 4,
+      "managers_id": 22
+    },
+    {
+      "id": 26,
+      "acreage": 40.0,
+      "ranch_id": 4,
+      "managers_id": 22
+    },
+    {
+      "id": 27,
+      "acreage": 40.0,
+      "ranch_id": 4,
+      "managers_id": 20
+    },
+    {
+      "id": 28,
+      "acreage": 20.0,
+      "ranch_id": 4,
+      "managers_id": 20
+    },
+    {
+      "id": 29,
+      "acreage": 15.0,
+      "ranch_id": 4,
+      "managers_id": 20
+    },
+    {
+      "id": 30,
+      "acreage": 12.0,
+      "ranch_id": 4,
+      "managers_id": 22
+    },
+    {
+      "id": 31,
+      "acreage": 10.0,
+      "ranch_id": 5,
+      "managers_id": 25
+    },
+    {
+      "id": 32,
+      "acreage": 12.0,
+      "ranch_id": 5,
+      "managers_id": 25
+    },
+    {
+      "id": 33,
+      "acreage": 15.0,
+      "ranch_id": 5,
+      "managers_id": 23
+    },
+    {
+      "id": 34,
+      "acreage": 30.0,
+      "ranch_id": 6,
+      "managers_id": 26
+    },
+    {
+      "id": 35,
+      "acreage": 20.0,
+      "ranch_id": 6,
+      "managers_id": 28
+    },
+    {
+      "id": 36,
+      "acreage": 20.0,
+      "ranch_id": 6,
+      "managers_id": 26
+    },
+    {
+      "id": 37,
+      "acreage": 25.0,
+      "ranch_id": 6,
+      "managers_id": 28
+    },
+    {
+      "id": 38,
+      "acreage": 20.0,
+      "ranch_id": 6,
+      "managers_id": 28
+    }
+  ],
+  "almonds": [
+    {
+      "id": 1,
+      "variety_name": "Nonpareil",
+      "est_yield_lbs": 2200,
+      "est_profit_per_lb": 0.45,
+      "est_cost_per_acre": 3950
+    },
+    {
+      "id": 2,
+      "variety_name": "Carmel",
+      "est_yield_lbs": 2400,
+      "est_profit_per_lb": 0.25,
+      "est_cost_per_acre": 3850
+    },
+    {
+      "id": 3,
+      "variety_name": "Monterey",
+      "est_yield_lbs": 2600,
+      "est_profit_per_lb": 0.2,
+      "est_cost_per_acre": 3850
+    },
+    {
+      "id": 4,
+      "variety_name": "Price",
+      "est_yield_lbs": 2100,
+      "est_profit_per_lb": 0.15,
+      "est_cost_per_acre": 3800
+    },
+    {
+      "id": 5,
+      "variety_name": "Fritz",
+      "est_yield_lbs": 2500,
+      "est_profit_per_lb": 0.2,
+      "est_cost_per_acre": 3900
+    },
+    {
+      "id": 6,
+      "variety_name": "Aldrich",
+      "est_yield_lbs": 2200,
+      "est_profit_per_lb": 0.2,
+      "est_cost_per_acre": 3800
+    },
+    {
+      "id": 7,
+      "variety_name": "Wood Colony",
+      "est_yield_lbs": 2000,
+      "est_profit_per_lb": 0.25,
+      "est_cost_per_acre": 3750
+    },
+    {
+      "id": 8,
+      "variety_name": "Butte",
+      "est_yield_lbs": 2400,
+      "est_profit_per_lb": 0.2,
+      "est_cost_per_acre": 3800
+    },
+    {
+      "id": 9,
+      "variety_name": "Padre",
+      "est_yield_lbs": 2300,
+      "est_profit_per_lb": 0.18,
+      "est_cost_per_acre": 3750
+    },
+    {
+      "id": 10,
+      "variety_name": "Mission",
+      "est_yield_lbs": 2000,
+      "est_profit_per_lb": 0.15,
+      "est_cost_per_acre": 3700
+    },
+    {
+      "id": 11,
+      "variety_name": "Sonora",
+      "est_yield_lbs": 2100,
+      "est_profit_per_lb": 0.22,
+      "est_cost_per_acre": 3800
+    },
+    {
+      "id": 12,
+      "variety_name": "Winters",
+      "est_yield_lbs": 2100,
+      "est_profit_per_lb": 0.2,
+      "est_cost_per_acre": 3800
+    },
+    {
+      "id": 13,
+      "variety_name": "Peerless",
+      "est_yield_lbs": 1800,
+      "est_profit_per_lb": 0.12,
+      "est_cost_per_acre": 3650
+    },
+    {
+      "id": 14,
+      "variety_name": "Shasta",
+      "est_yield_lbs": 2500,
+      "est_profit_per_lb": 0.35,
+      "est_cost_per_acre": 3600
+    },
+    {
+      "id": 15,
+      "variety_name": "Cornerstone",
+      "est_yield_lbs": 2400,
+      "est_profit_per_lb": 0.3,
+      "est_cost_per_acre": 3600
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "product_name": "Roundup",
+      "unit_of_measure": "gallons",
+      "unit_cost": 26.5,
+      "category": "herbicide"
+    },
+    {
+      "id": 2,
+      "product_name": "Proclaim",
+      "unit_of_measure": "pounds",
+      "unit_cost": 142.5,
+      "category": "insecticide"
+    },
+    {
+      "id": 3,
+      "product_name": "Axios 20SC",
+      "unit_of_measure": "gallons",
+      "unit_cost": 500.0,
+      "category": "fungicide"
+    },
+    {
+      "id": 4,
+      "product_name": "Rango",
+      "unit_of_measure": "gallons",
+      "unit_cost": 83.5,
+      "category": "natural oils"
+    },
+    {
+      "id": 5,
+      "product_name": "Timorex Gold",
+      "unit_of_measure": "gallons",
+      "unit_cost": 51.5,
+      "category": "natural oils"
+    },
+    {
+      "id": 6,
+      "product_name": "Outlook",
+      "unit_of_measure": "gallons",
+      "unit_cost": 120.0,
+      "category": "herbicide"
+    },
+    {
+      "id": 7,
+      "product_name": "Intrepid Edge",
+      "unit_of_measure": "gallons",
+      "unit_cost": 415.0,
+      "category": "insecticide"
+    },
+    {
+      "id": 8,
+      "product_name": "Adament",
+      "unit_of_measure": "pounds",
+      "unit_cost": 120.0,
+      "category": "fungicide"
+    },
+    {
+      "id": 9,
+      "product_name": "AgroLiquid",
+      "unit_of_measure": "gallons",
+      "unit_cost": 17.0,
+      "category": "fertilizer"
+    },
+    {
+      "id": 10,
+      "product_name": "GROW-ALMOND",
+      "unit_of_measure": "pounds",
+      "unit_cost": 2.5,
+      "category": "fertilizer"
+    },
+    {
+      "id": 11,
+      "product_name": "Rodeo",
+      "unit_of_measure": "gallons",
+      "unit_cost": 36.0,
+      "category": "herbicide"
+    },
+    {
+      "id": 12,
+      "product_name": "Adept",
+      "unit_of_measure": "pounds",
+      "unit_cost": 232.5,
+      "category": "insecticide"
+    },
+    {
+      "id": 13,
+      "product_name": "Miravis Prime",
+      "unit_of_measure": "gallons",
+      "unit_cost": 615.0,
+      "category": "fungicide"
+    },
+    {
+      "id": 14,
+      "product_name": "Zinc Sulfate",
+      "unit_of_measure": "pounds",
+      "unit_cost": 1.1,
+      "category": "fertilizer"
+    },
+    {
+      "id": 15,
+      "product_name": "Combifert Almond",
+      "unit_of_measure": "pounds",
+      "unit_cost": 0.93,
+      "category": "fertilizer"
+    }
+  ],
+  "workers": [
+    {
+      "id": 1,
+      "full_name": "Jane Doe",
+      "hourly_rate": 20.0,
+      "able_to_spray": true
+    },
+    {
+      "id": 2,
+      "full_name": "James Smith",
+      "hourly_rate": 22.0,
+      "able_to_spray": true
+    },
+    {
+      "id": 3,
+      "full_name": "Maria Garcia",
+      "hourly_rate": 20.5,
+      "able_to_spray": true
+    },
+    {
+      "id": 4,
+      "full_name": "David Johnson",
+      "hourly_rate": 21.0,
+      "able_to_spray": true
+    },
+    {
+      "id": 5,
+      "full_name": "Sarah Williams",
+      "hourly_rate": 26.0,
+      "able_to_spray": true
+    },
+    {
+      "id": 6,
+      "full_name": "Michael Brown",
+      "hourly_rate": 25.25,
+      "able_to_spray": true
+    },
+    {
+      "id": 7,
+      "full_name": "Emily Davis",
+      "hourly_rate": 23.5,
+      "able_to_spray": true
+    },
+    {
+      "id": 8,
+      "full_name": "Robert Chen",
+      "hourly_rate": 16.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 9,
+      "full_name": "Jessica Taylor",
+      "hourly_rate": 16.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 10,
+      "full_name": "Carlos Rodriguez",
+      "hourly_rate": 16.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 11,
+      "full_name": "Amanda White",
+      "hourly_rate": 17.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 12,
+      "full_name": "Daniel Martinez",
+      "hourly_rate": 18.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 13,
+      "full_name": "Jennifer Lee",
+      "hourly_rate": 18.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 14,
+      "full_name": "Christopher Wilson",
+      "hourly_rate": 18.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 15,
+      "full_name": "Ashley Anderson",
+      "hourly_rate": 16.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 16,
+      "full_name": "Matthew Thomas",
+      "hourly_rate": 16.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 17,
+      "full_name": "Stephanie Jackson",
+      "hourly_rate": 16.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 18,
+      "full_name": "Andrew Harris",
+      "hourly_rate": 18.5,
+      "able_to_spray": false
+    },
+    {
+      "id": 19,
+      "full_name": "Nicole Martin",
+      "hourly_rate": 16.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 20,
+      "full_name": "Joshua Thompson",
+      "hourly_rate": 16.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 21,
+      "full_name": "Samantha Moore",
+      "hourly_rate": 16.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 22,
+      "full_name": "Brian Clark",
+      "hourly_rate": 17.25,
+      "able_to_spray": false
+    },
+    {
+      "id": 23,
+      "full_name": "Alexander Chen",
+      "hourly_rate": 17.5,
+      "able_to_spray": false
+    },
+    {
+      "id": 24,
+      "full_name": "Jessica Taylor",
+      "hourly_rate": 18.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 25,
+      "full_name": "Marcus Miller",
+      "hourly_rate": 18.5,
+      "able_to_spray": false
+    },
+    {
+      "id": 26,
+      "full_name": "Alex Morgan",
+      "hourly_rate": 16.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 27,
+      "full_name": "Jordan Rivera",
+      "hourly_rate": 16.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 28,
+      "full_name": "Taylor Swift",
+      "hourly_rate": 16.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 29,
+      "full_name": "Morgan Freeman",
+      "hourly_rate": 17.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 30,
+      "full_name": "Chris Evans",
+      "hourly_rate": 17.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 31,
+      "full_name": "Sam Winchester",
+      "hourly_rate": 18.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 32,
+      "full_name": "Marcus Vance",
+      "hourly_rate": 18.0,
+      "able_to_spray": false
+    },
+    {
+      "id": 33,
+      "full_name": "Elena Rostova",
+      "hourly_rate": 17.5,
+      "able_to_spray": false
+    },
+    {
+      "id": 34,
+      "full_name": "David Chen",
+      "hourly_rate": 16.5,
+      "able_to_spray": false
+    },
+    {
+      "id": 35,
+      "full_name": "Sarah Jenkins",
+      "hourly_rate": 17.25,
+      "able_to_spray": false
+    },
+    {
+      "id": 36,
+      "full_name": "Liam O'Connor",
+      "hourly_rate": 17.25,
+      "able_to_spray": false
+    },
+    {
+      "id": 37,
+      "full_name": "Maya Patel",
+      "hourly_rate": 16.5,
+      "able_to_spray": false
+    },
+    {
+      "id": 38,
+      "full_name": "Carlos Gomez",
+      "hourly_rate": 16.25,
+      "able_to_spray": false
+    },
+    {
+      "id": 39,
+      "full_name": "Rachel Adams",
+      "hourly_rate": 20.0,
+      "able_to_spray": false
+    }
+  ],
+  "inventory": [
+    {
+      "id": 1,
+      "ranch_id": 1,
+      "product_id": 1,
+      "current_stock": 300,
+      "threshold": 100
+    },
+    {
+      "id": 2,
+      "ranch_id": 1,
+      "product_id": 2,
+      "current_stock": 500,
+      "threshold": 100
+    },
+    {
+      "id": 3,
+      "ranch_id": 1,
+      "product_id": 3,
+      "current_stock": 250,
+      "threshold": 100
+    },
+    {
+      "id": 4,
+      "ranch_id": 1,
+      "product_id": 4,
+      "current_stock": 120,
+      "threshold": 100
+    },
+    {
+      "id": 5,
+      "ranch_id": 1,
+      "product_id": 9,
+      "current_stock": 550,
+      "threshold": 100
+    },
+    {
+      "id": 6,
+      "ranch_id": 2,
+      "product_id": 5,
+      "current_stock": 750,
+      "threshold": 100
+    },
+    {
+      "id": 7,
+      "ranch_id": 2,
+      "product_id": 4,
+      "current_stock": 890,
+      "threshold": 100
+    },
+    {
+      "id": 8,
+      "ranch_id": 2,
+      "product_id": 2,
+      "current_stock": 1100,
+      "threshold": 100
+    },
+    {
+      "id": 9,
+      "ranch_id": 2,
+      "product_id": 7,
+      "current_stock": 100,
+      "threshold": 100
+    },
+    {
+      "id": 10,
+      "ranch_id": 2,
+      "product_id": 6,
+      "current_stock": 250,
+      "threshold": 100
+    },
+    {
+      "id": 11,
+      "ranch_id": 3,
+      "product_id": 15,
+      "current_stock": 100,
+      "threshold": 100
+    },
+    {
+      "id": 12,
+      "ranch_id": 3,
+      "product_id": 12,
+      "current_stock": 150,
+      "threshold": 100
+    },
+    {
+      "id": 13,
+      "ranch_id": 3,
+      "product_id": 11,
+      "current_stock": 130,
+      "threshold": 100
+    },
+    {
+      "id": 14,
+      "ranch_id": 3,
+      "product_id": 10,
+      "current_stock": 720,
+      "threshold": 100
+    },
+    {
+      "id": 15,
+      "ranch_id": 5,
+      "product_id": 1,
+      "current_stock": 530,
+      "threshold": 100
+    },
+    {
+      "id": 16,
+      "ranch_id": 5,
+      "product_id": 2,
+      "current_stock": 330,
+      "threshold": 100
+    },
+    {
+      "id": 17,
+      "ranch_id": 5,
+      "product_id": 3,
+      "current_stock": 480,
+      "threshold": 100
+    },
+    {
+      "id": 18,
+      "ranch_id": 6,
+      "product_id": 7,
+      "current_stock": 500,
+      "threshold": 100
+    },
+    {
+      "id": 19,
+      "ranch_id": 6,
+      "product_id": 8,
+      "current_stock": 670,
+      "threshold": 100
+    },
+    {
+      "id": 20,
+      "ranch_id": 6,
+      "product_id": 9,
+      "current_stock": 680,
+      "threshold": 100
+    },
+    {
+      "id": 21,
+      "ranch_id": 1,
+      "product_id": 14,
+      "current_stock": 230,
+      "threshold": 100
+    },
+    {
+      "id": 22,
+      "ranch_id": 1,
+      "product_id": 13,
+      "current_stock": 225,
+      "threshold": 100
+    },
+    {
+      "id": 23,
+      "ranch_id": 1,
+      "product_id": 10,
+      "current_stock": 150,
+      "threshold": 100
+    },
+    {
+      "id": 24,
+      "ranch_id": 1,
+      "product_id": 9,
+      "current_stock": 175,
+      "threshold": 100
+    },
+    {
+      "id": 25,
+      "ranch_id": 2,
+      "product_id": 8,
+      "current_stock": 275,
+      "threshold": 100
+    },
+    {
+      "id": 26,
+      "ranch_id": 2,
+      "product_id": 7,
+      "current_stock": 265,
+      "threshold": 100
+    },
+    {
+      "id": 27,
+      "ranch_id": 2,
+      "product_id": 3,
+      "current_stock": 100,
+      "threshold": 100
+    },
+    {
+      "id": 28,
+      "ranch_id": 2,
+      "product_id": 2,
+      "current_stock": 200,
+      "threshold": 100
+    },
+    {
+      "id": 29,
+      "ranch_id": 4,
+      "product_id": 16,
+      "current_stock": 275,
+      "threshold": 100
+    },
+    {
+      "id": 30,
+      "ranch_id": 4,
+      "product_id": 17,
+      "current_stock": 285,
+      "threshold": 100
+    },
+    {
+      "id": 31,
+      "ranch_id": 4,
+      "product_id": 18,
+      "current_stock": 300,
+      "threshold": 100
+    },
+    {
+      "id": 32,
+      "ranch_id": 4,
+      "product_id": 19,
+      "current_stock": 150,
+      "threshold": 100
+    }
+  ],
+  "field_plantings": [
+    {
+      "id": 1,
+      "almond_id": 1,
+      "field_id": 5,
+      "planting_year": "2026",
+      "row_percentage": 50
+    },
+    {
+      "id": 2,
+      "almond_id": 1,
+      "field_id": 10,
+      "planting_year": "2020",
+      "row_percentage": 100
+    },
+    {
+      "id": 3,
+      "almond_id": 1,
+      "field_id": 12,
+      "planting_year": "2025",
+      "row_percentage": 100
+    },
+    {
+      "id": 4,
+      "almond_id": 14,
+      "field_id": 5,
+      "planting_year": "2026",
+      "row_percentage": 50
+    },
+    {
+      "id": 5,
+      "almond_id": 14,
+      "field_id": 20,
+      "planting_year": "2019",
+      "row_percentage": 100
+    },
+    {
+      "id": 6,
+      "almond_id": 7,
+      "field_id": 11,
+      "planting_year": "2020",
+      "row_percentage": 100
+    },
+    {
+      "id": 7,
+      "almond_id": 8,
+      "field_id": 1,
+      "planting_year": "2019",
+      "row_percentage": 25
+    },
+    {
+      "id": 8,
+      "almond_id": 7,
+      "field_id": 1,
+      "planting_year": "2019",
+      "row_percentage": 25
+    },
+    {
+      "id": 9,
+      "almond_id": 14,
+      "field_id": 1,
+      "planting_year": "2019",
+      "row_percentage": 25
+    },
+    {
+      "id": 10,
+      "almond_id": 13,
+      "field_id": 1,
+      "planting_year": "2019",
+      "row_percentage": 25
+    },
+    {
+      "id": 11,
+      "almond_id": 15,
+      "field_id": 25,
+      "planting_year": "2019",
+      "row_percentage": 100
+    },
+    {
+      "id": 12,
+      "almond_id": 15,
+      "field_id": 22,
+      "planting_year": "2018",
+      "row_percentage": 100
+    },
+    {
+      "id": 13,
+      "almond_id": 3,
+      "field_id": 3,
+      "planting_year": "2020",
+      "row_percentage": 100
+    },
+    {
+      "id": 14,
+      "almond_id": 3,
+      "field_id": 2,
+      "planting_year": "2021",
+      "row_percentage": 100
+    },
+    {
+      "id": 15,
+      "almond_id": 3,
+      "field_id": 15,
+      "planting_year": "2020",
+      "row_percentage": 100
+    }
+  ],
+  "crews": [
+    {
+      "id": 1,
+      "supervisor_id": 2,
+      "work_date": "2026-01-12",
+      "field_id": 11
+    },
+    {
+      "id": 2,
+      "supervisor_id": 5,
+      "work_date": "2026-01-13",
+      "field_id": 12
+    },
+    {
+      "id": 3,
+      "supervisor_id": 6,
+      "work_date": "2026-01-14",
+      "field_id": 15
+    },
+    {
+      "id": 4,
+      "supervisor_id": 7,
+      "work_date": "2026-01-15",
+      "field_id": 22
+    },
+    {
+      "id": 5,
+      "supervisor_id": 10,
+      "work_date": "2026-01-16",
+      "field_id": 32
+    },
+    {
+      "id": 6,
+      "supervisor_id": 11,
+      "work_date": "2026-01-17",
+      "field_id": 38
+    },
+    {
+      "id": 7,
+      "supervisor_id": 12,
+      "work_date": "2026-01-18",
+      "field_id": 25
+    },
+    {
+      "id": 8,
+      "supervisor_id": 15,
+      "work_date": "2026-01-19",
+      "field_id": 20
+    },
+    {
+      "id": 9,
+      "supervisor_id": 16,
+      "work_date": "2026-01-20",
+      "field_id": 34
+    },
+    {
+      "id": 10,
+      "supervisor_id": 17,
+      "work_date": "2026-01-21",
+      "field_id": 10
+    },
+    {
+      "id": 11,
+      "supervisor_id": 18,
+      "work_date": "2026-01-22",
+      "field_id": 11
+    },
+    {
+      "id": 12,
+      "supervisor_id": 21,
+      "work_date": "2026-01-23",
+      "field_id": 12
+    },
+    {
+      "id": 13,
+      "supervisor_id": 24,
+      "work_date": "2026-01-24",
+      "field_id": 13
+    }
+  ],
+  "crew_members": [
+    {
+      "id": 1,
+      "worker_id": 8,
+      "crew_id": 1,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 2,
+      "worker_id": 9,
+      "crew_id": 1,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 3,
+      "worker_id": 10,
+      "crew_id": 1,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 4,
+      "worker_id": 11,
+      "crew_id": 1,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 5,
+      "worker_id": 12,
+      "crew_id": 2,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 6,
+      "worker_id": 13,
+      "crew_id": 2,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 7,
+      "worker_id": 14,
+      "crew_id": 2,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 8,
+      "worker_id": 15,
+      "crew_id": 3,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 9,
+      "worker_id": 16,
+      "crew_id": 3,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 10,
+      "worker_id": 17,
+      "crew_id": 3,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 11,
+      "worker_id": 18,
+      "crew_id": 4,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 12,
+      "worker_id": 19,
+      "crew_id": 4,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 13,
+      "worker_id": 20,
+      "crew_id": 4,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 14,
+      "worker_id": 22,
+      "crew_id": 5,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 15,
+      "worker_id": 23,
+      "crew_id": 5,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 16,
+      "worker_id": 24,
+      "crew_id": 5,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 17,
+      "worker_id": 25,
+      "crew_id": 6,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 18,
+      "worker_id": 26,
+      "crew_id": 6,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 19,
+      "worker_id": 27,
+      "crew_id": 6,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 20,
+      "worker_id": 28,
+      "crew_id": 6,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 21,
+      "worker_id": 1,
+      "crew_id": 7,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 22,
+      "worker_id": 2,
+      "crew_id": 7,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 23,
+      "worker_id": 6,
+      "crew_id": 8,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 24,
+      "worker_id": 7,
+      "crew_id": 8,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 25,
+      "worker_id": 4,
+      "crew_id": 9,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 26,
+      "worker_id": 5,
+      "crew_id": 9,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 27,
+      "worker_id": 3,
+      "crew_id": 10,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 28,
+      "worker_id": 21,
+      "crew_id": 10,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 29,
+      "worker_id": 29,
+      "crew_id": 11,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 30,
+      "worker_id": 30,
+      "crew_id": 11,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 31,
+      "worker_id": 31,
+      "crew_id": 11,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 32,
+      "worker_id": 32,
+      "crew_id": 11,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 33,
+      "worker_id": 33,
+      "crew_id": 12,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 34,
+      "worker_id": 34,
+      "crew_id": 12,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 35,
+      "worker_id": 35,
+      "crew_id": 12,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 36,
+      "worker_id": 36,
+      "crew_id": 12,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 37,
+      "worker_id": 37,
+      "crew_id": 13,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 38,
+      "worker_id": 38,
+      "crew_id": 13,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    },
+    {
+      "id": 39,
+      "worker_id": 39,
+      "crew_id": 13,
+      "hours_worked": 0,
+      "hours_approved_status": "Pending"
+    }
+  ],
+  "chem_applications": [
+    {
+      "id": 1,
+      "inventory_id": 1,
+      "crew_member_id": 21,
+      "spray_start": "10:00:00",
+      "spray_end": "11:00:00",
+      "reentry_interval": 14400,
+      "amount_applied": 10.0
+    },
+    {
+      "id": 2,
+      "inventory_id": 2,
+      "crew_member_id": 22,
+      "spray_start": "10:00:00",
+      "spray_end": "12:00:00",
+      "reentry_interval": 14400,
+      "amount_applied": 15.0
+    },
+    {
+      "id": 3,
+      "inventory_id": 3,
+      "crew_member_id": 22,
+      "spray_start": "10:00:00",
+      "spray_end": "10:30:00",
+      "reentry_interval": 14400,
+      "amount_applied": 20.0
+    },
+    {
+      "id": 4,
+      "inventory_id": 5,
+      "crew_member_id": 21,
+      "spray_start": "10:00:00",
+      "spray_end": "10:20:00",
+      "reentry_interval": 0,
+      "amount_applied": 25.0
+    },
+    {
+      "id": 5,
+      "inventory_id": 7,
+      "crew_member_id": 23,
+      "spray_start": "10:00:00",
+      "spray_end": "10:10:00",
+      "reentry_interval": 14400,
+      "amount_applied": 10.0
+    },
+    {
+      "id": 6,
+      "inventory_id": 6,
+      "crew_member_id": 24,
+      "spray_start": "10:00:00",
+      "spray_end": "10:10:00",
+      "reentry_interval": 0,
+      "amount_applied": 12.0
+    },
+    {
+      "id": 7,
+      "inventory_id": 19,
+      "crew_member_id": 25,
+      "spray_start": "10:00:00",
+      "spray_end": "10:10:00",
+      "reentry_interval": 14400,
+      "amount_applied": 13.0
+    },
+    {
+      "id": 8,
+      "inventory_id": 20,
+      "crew_member_id": 26,
+      "spray_start": "10:00:00",
+      "spray_end": "10:10:00",
+      "reentry_interval": 0,
+      "amount_applied": 14.0
+    },
+    {
+      "id": 9,
+      "inventory_id": 19,
+      "crew_member_id": 26,
+      "spray_start": "10:00:00",
+      "spray_end": "10:10:00",
+      "reentry_interval": 14400,
+      "amount_applied": 15.0
+    }
+  ]
+}
