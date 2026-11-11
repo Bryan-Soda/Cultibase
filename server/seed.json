@@ -940,7 +940,7 @@
       "id": 1,
       "ranch_id": 1,
       "product_id": 1,
-      "current_stock": 300,
+      "current_stock": 99,
       "threshold": 100
     },
     {
@@ -989,7 +989,7 @@
       "id": 8,
       "ranch_id": 2,
       "product_id": 2,
-      "current_stock": 1100,
+      "current_stock": 55,
       "threshold": 100
     },
     {
@@ -1003,7 +1003,7 @@
       "id": 10,
       "ranch_id": 2,
       "product_id": 6,
-      "current_stock": 250,
+      "current_stock": 50,
       "threshold": 100
     },
     {
@@ -1066,7 +1066,7 @@
       "id": 19,
       "ranch_id": 6,
       "product_id": 8,
-      "current_stock": 670,
+      "current_stock": 96,
       "threshold": 100
     },
     {
@@ -1150,14 +1150,14 @@
       "id": 31,
       "ranch_id": 4,
       "product_id": 18,
-      "current_stock": 300,
+      "current_stock": 12,
       "threshold": 100
     },
     {
       "id": 32,
       "ranch_id": 4,
       "product_id": 19,
-      "current_stock": 150,
+      "current_stock": 77,
       "threshold": 100
     }
   ],
