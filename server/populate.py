@@ -27,29 +27,29 @@ class Ranches(db.Model):
 
 class Field_blocks(db.Model): 
     id = db.Column(db.Integer, primary_key=True)
-    acreage = db.Column(db.Float, nullable=False)
+    acreage = db.Column(db.Numeric(10,2), nullable=False)
     ranch_id = db.Column(db.Integer, db.ForeignKey('ranches.id'), nullable=False)
-    managers_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='RESTRICT'), nullable=False)
+    managers_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
     
 class Field_plantings(db.Model): 
     id = db.Column(db.Integer, primary_key=True)
     almond_id = db.Column(db.Integer, db.ForeignKey('almonds.id'), nullable=False)
     field_id = db.Column(db.Integer, db.ForeignKey('field_blocks.id'), nullable=False)
     planting_year = db.Column(db.String, nullable=False)
-    row_percentage = db.Column(db.Float)
+    row_percentage = db.Column(db.Integer())
 
 class Inventories(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     ranch_id = db.Column(db.Integer, db.ForeignKey('ranches.id'), nullable=False)
     product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
-    current_stock = db.Column(db.Float)
+    current_stock = db.Column(db.Numeric(10,2))
     threshold = db.Column(db.Float)
 
 class Almonds(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     variety_name = db.Column(db.String, nullable=False, unique=True) 
-    est_yield_lbs_per_acre = db.Column(db.Float, nullable=False)
-    est_profit_per_lb = db.Column(db.Float, nullable=False)
+    est_yield_lbs_per_acre = db.Column(db.Numeric(10,2), nullable=False)
+    est_profit_per_lb = db.Column(db.Numeric(10,2), nullable=False)
 
 class Products(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -60,8 +60,8 @@ class Products(db.Model):
 
 class Workers(db.Model):
     id = db.Column(db.Integer, primary_key=True)
-    full_name = db.Column(db.String)
-    hourly_rate = db.Column(db.Float)
+    full_name = db.Column(db.String, nullable=False)
+    hourly_rate = db.Column(db.Float, nullable=False)
     able_to_spray = db.Column(db.Boolean, default=False)
         
 class Crews(db.Model):
@@ -74,7 +74,7 @@ class Crew_members(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     worker_id = db.Column(db.Integer, db.ForeignKey('workers.id', ondelete='RESTRICT'), nullable=False)
     crew_id = db.Column(db.Integer, db.ForeignKey('crews.id', ondelete='RESTRICT'), nullable=False)
-    hours_worked = db.Column(db.Float, default=0.0)
+    hours_worked = db.Column(db.Float)
     hours_approved_status = db.Column(db.String, default='Pending')
     
 class Chem_applications(db.Model):
