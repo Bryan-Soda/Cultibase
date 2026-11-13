@@ -10,4 +10,8 @@ SELECT id, full_name, hourly_rate
 FROM workers
 WHERE hourly_rate > (SELECT AVG(hourly_rate) FROM workers);
 
--- 
+-- Supervisors and the field blocks those supervisors are in charge of
+SELECT users.id AS supervisor_id, users.full_name AS supervisor_name, COUNT(crews.id) AS field_blocks
+FROM users
+JOIN crews ON users.id = crews.supervisor_id
+GROUP BY users.id, users.full_name;
