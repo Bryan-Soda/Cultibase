@@ -13,7 +13,7 @@ INSERT INTO users (full_name, email, role, password)
 VALUES ('Adrian Garcia', 'agarcia@gmail.com', 'admin', 'admin321'); -- a new user would input their own attributes here
 
 -- Insert new product with all attributes added
-INSERT INTO almonds (variety_name, est_yield_lbs, est_profit_per_lb, est_profit_per_acre)
+INSERT INTO almonds (variety_name, est_yield_lbs_per_acre, est_profit_per_lb, est_profit_per_acre)
 VALUES ('Yosemite', 2450.0, 0.30, 3850.0); -- new almond type would be added manually
 
 
