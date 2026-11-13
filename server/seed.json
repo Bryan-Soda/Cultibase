@@ -489,107 +489,92 @@
     {
       "id": 1,
       "variety_name": "Nonpareil",
-      "est_yield_lbs": 2200,
-      "est_profit_per_lb": 0.45,
-      "est_cost_per_acre": 3950
+      "est_yield_lbs_per_acre": 2200,
+      "est_profit_per_lb": 0.45
     },
     {
       "id": 2,
       "variety_name": "Carmel",
-      "est_yield_lbs": 2400,
-      "est_profit_per_lb": 0.25,
-      "est_cost_per_acre": 3850
+      "est_yield_lbs_per_acre": 2400,
+      "est_profit_per_lb": 0.25
     },
     {
       "id": 3,
       "variety_name": "Monterey",
-      "est_yield_lbs": 2600,
-      "est_profit_per_lb": 0.2,
-      "est_cost_per_acre": 3850
+      "est_yield_lbs_per_acre": 2600,
+      "est_profit_per_lb": 0.2
     },
     {
       "id": 4,
       "variety_name": "Price",
-      "est_yield_lbs": 2100,
-      "est_profit_per_lb": 0.15,
-      "est_cost_per_acre": 3800
+      "est_yield_lbs_per_acre": 2100,
+      "est_profit_per_lb": 0.15
     },
     {
       "id": 5,
       "variety_name": "Fritz",
-      "est_yield_lbs": 2500,
-      "est_profit_per_lb": 0.2,
-      "est_cost_per_acre": 3900
+      "est_yield_lbs_per_acre": 2500,
+      "est_profit_per_lb": 0.2
     },
     {
       "id": 6,
       "variety_name": "Aldrich",
-      "est_yield_lbs": 2200,
-      "est_profit_per_lb": 0.2,
-      "est_cost_per_acre": 3800
+      "est_yield_lbs_per_acre": 2200,
+      "est_profit_per_lb": 0.2
     },
     {
       "id": 7,
       "variety_name": "Wood Colony",
-      "est_yield_lbs": 2000,
-      "est_profit_per_lb": 0.25,
-      "est_cost_per_acre": 3750
+      "est_yield_lbs_per_acre": 2000,
+      "est_profit_per_lb": 0.25
     },
     {
       "id": 8,
       "variety_name": "Butte",
-      "est_yield_lbs": 2400,
-      "est_profit_per_lb": 0.2,
-      "est_cost_per_acre": 3800
+      "est_yield_lbs_per_acre": 2400,
+      "est_profit_per_lb": 0.2
     },
     {
       "id": 9,
       "variety_name": "Padre",
-      "est_yield_lbs": 2300,
-      "est_profit_per_lb": 0.18,
-      "est_cost_per_acre": 3750
+      "est_yield_lbs_per_acre": 2300,
+      "est_profit_per_lb": 0.18
     },
     {
       "id": 10,
       "variety_name": "Mission",
-      "est_yield_lbs": 2000,
-      "est_profit_per_lb": 0.15,
-      "est_cost_per_acre": 3700
+      "est_yield_lbs_per_acre": 2000,
+      "est_profit_per_lb": 0.15
     },
     {
       "id": 11,
       "variety_name": "Sonora",
-      "est_yield_lbs": 2100,
-      "est_profit_per_lb": 0.22,
-      "est_cost_per_acre": 3800
+      "est_yield_lbs_per_acre": 2100,
+      "est_profit_per_lb": 0.22
     },
     {
       "id": 12,
       "variety_name": "Winters",
-      "est_yield_lbs": 2100,
-      "est_profit_per_lb": 0.2,
-      "est_cost_per_acre": 3800
+      "est_yield_lbs_per_acre": 2100,
+      "est_profit_per_lb": 0.2
     },
     {
       "id": 13,
       "variety_name": "Peerless",
-      "est_yield_lbs": 1800,
-      "est_profit_per_lb": 0.12,
-      "est_cost_per_acre": 3650
+      "est_yield_lbs_per_acre": 1800,
+      "est_profit_per_lb": 0.12
     },
     {
       "id": 14,
       "variety_name": "Shasta",
-      "est_yield_lbs": 2500,
-      "est_profit_per_lb": 0.35,
-      "est_cost_per_acre": 3600
+      "est_yield_lbs_per_acre": 2500,
+      "est_profit_per_lb": 0.35
     },
     {
       "id": 15,
       "variety_name": "Cornerstone",
-      "est_yield_lbs": 2400,
-      "est_profit_per_lb": 0.3,
-      "est_cost_per_acre": 3600
+      "est_yield_lbs_per_acre": 2400,
+      "est_profit_per_lb": 0.3
     }
   ],
   "products": [

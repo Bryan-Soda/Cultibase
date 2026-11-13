@@ -1,4 +1,3 @@
-import csv
 import os
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
@@ -49,9 +48,8 @@ class Inventories(db.Model):
 class Almonds(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     variety_name = db.Column(db.String, nullable=False, unique=True) 
-    est_yield_lbs = db.Column(db.Float, nullable=False)
+    est_yield_lbs_per_acre = db.Column(db.Float, nullable=False)
     est_profit_per_lb = db.Column(db.Float, nullable=False)
-    est_cost_per_acre = db.Column(db.Float, nullable=False)
 
 class Products(db.Model):
     id = db.Column(db.Integer, primary_key=True)
