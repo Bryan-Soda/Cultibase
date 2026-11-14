@@ -51,3 +51,21 @@ JOIN field_blocks fb ON fb.id = fp.field_id
 WHERE fb.ranch_id == 1 -- changes based on the owner since they have their own ranch view (e.g ranch 2 has a different view)
 GROUP BY fb.ranch_id, fb.id
 ORDER BY fb.ranch_id, profit_rank;
+
+-- Consume inventory on chemical application (fires on each new row inserted into chem_applications)
+DROP TRIGGER IF EXISTS consume_inventory_on_application; -- removes the old copy
+CREATE TRIGGER consume_inventory_on_application -- creates a new copy
+AFTER INSERT ON chem_applications
+FOR EACH ROW
+BEGIN
+    -- Updates the inventory on usage
+    UPDATE inventories
+    SET current_stock = current_stock - NEW.amount_applied
+    WHERE id = NEW.inventory_id;
+
+    -- Does not allow the stock to fall below zero when overapplied
+    UPDATE inventories
+    SET current_stock = 0
+    WHERE id = NEW.inventory_id AND current_stock < 0;
+
+END;
