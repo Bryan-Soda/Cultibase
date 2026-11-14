@@ -25,3 +25,29 @@ ORDER BY acreage DESC;
 
 -- =====    Section 3    =====
 
+-- Ranch 1 inventory and seeing which chemicals are in that ranch inventory (manager view)
+SELECT products.product_name
+FROM inventories i
+JOIN products ON products.id = i.product_id
+WHERE i.ranch_id = 1 -- changes based on ranch number; manager view only however
+
+INTERSECT
+
+SELECT product_name
+FROM products
+WHERE category = 'fertilizer'; -- changes based on what the manager is looking for in inventory
+
+-- Rankings of field_blocks for ranches based on projected profits
+SELECT fb.ranch_id,
+       fb.id AS field_block_id,
+       (SUM(a.est_yield_lbs_per_acre * a.est_profit_per_lb * fb.acreage * (fp.row_percentage/100.0))) AS projected_profit,
+       DENSE_RANK() OVER (
+           PARTITION BY fb.ranch_id
+           ORDER BY SUM(a.est_yield_lbs_per_acre * a.est_profit_per_lb * fb.acreage * (fp.row_percentage/100.0)) DESC
+       ) AS profit_rank
+FROM field_plantings fp
+JOIN almonds a ON a.id = fp.almond_id
+JOIN field_blocks fb ON fb.id = fp.field_id
+WHERE fb.ranch_id == 1 -- changes based on the owner since they have their own ranch view (e.g ranch 2 has a different view)
+GROUP BY fb.ranch_id, fb.id
+ORDER BY fb.ranch_id, profit_rank;
