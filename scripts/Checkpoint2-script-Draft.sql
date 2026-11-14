@@ -30,7 +30,19 @@ JOIN crew_members cm ON cr.id = cm.crew_id
 WHERE fb.managers_id = 14
 ORDER BY Field_block_id ASC;
 
--- Potential profit per ranch
+-- Average crew size within a specific ranch
+DROP VIEW IF EXISTS all_workers;
+
+CREATE VIEW crew_size AS
+    SELECT cr.field_id, cr.id AS crew_id, COUNT(cm.worker_id) AS worker_count
+    FROM crews cr
+    JOIN crew_members cm ON cr.id = cm.crew_id
+    GROUP BY cr.field_id, cr.id;
+
+SELECT AVG(cs.worker_count) AS avg_crew_size
+FROM field_blocks fb
+JOIN crew_size cs ON fb.id = cs.field_id
+WHERE fb.ranch_id = 3; -- This value would change depending on which user is viewing
 
 -- =====    Section 3    =====
 
