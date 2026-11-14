@@ -22,6 +22,14 @@ JOIN inventories AS inv ON r.id = inv.ranch_id
 WHERE inv.current_stock < inv.threshold
 GROUP BY user.id;
 
+-- Field Block summary by Manager
+SELECT fb.id AS Field_block_id, fb.acreage, cr.work_date
+FROM field_blocks fb
+JOIN crews cr ON fb.id = cr.field_id
+JOIN crew_members cm ON cr.id = cm.crew_id
+WHERE fb.managers_id = 14
+ORDER BY Field_block_id ASC;
+
 -- Potential profit per ranch
 
 -- =====    Section 3    =====
@@ -82,7 +90,7 @@ CREATE VIEW all_workers AS
     JOIN crews c ON c.id = cm.crew_id
     JOIN field_blocks fb ON c.field_id = fb.id;
 
--- Almond varities not planted at any field blocks
+-- Almond varities not planted at any field blocks from a particular ranch
 SELECT variety_name
 FROM almonds
 
@@ -100,6 +108,38 @@ FROM field_plantings fp
 JOIN almonds a ON a.id = fp.almond_id
 JOIN field_blocks fb ON fp.field_id = fb.id
 WHERE fb.ranch_id = 1 -- Ranch id will change respective to each user 
-GROUP BY field_id;
+GROUP BY field_id
+ORDER BY field_id ASC;
+
+-- Trigger for new spray tuples
+CREATE TRIGGER validate_ranch_inventory_insert
+BEFORE INSERT ON chem_applications
+FOR EACH ROW
+BEGIN
+    SELECT RAISE(ABORT, 'Inventory Violation')
+    WHERE(
+        SELECT ranch_id 
+        FROM field_blocks 
+        WHERE id = NEW.field_block_id) !=
+        (SELECT ranch_id
+        FROM inventories
+        WHERE id = NEW.inventory_id);
+END;
+
+-- Trigger for edits to exisitng spray records
+CREATE TRIGGER validate_ranch_inventory_update
+BEFORE UPDATE OF inventory_id, field_block_id ON chem_applications
+FOR EACH ROW
+BEGIN
+    SELECT RAISE(ABORT, 'Inventory Violation')
+    WHERE(
+        SELECT ranch_id 
+        FROM field_blocks 
+        WHERE id = NEW.field_block_id) 
+        !=
+        (SELECT ranch_id
+        FROM inventories
+        WHERE id = NEW.inventory_id);
+END;
 
 
