@@ -1,7 +1,7 @@
 -- ============================================================================
 -- CSE 111 Fall 2026: Project Checkpoint 2 Script
 -- Project Title: Cultibase
--- Team Members: Adrian Garcia, Bryan Soto
+-- Team Members: Bryan Soto, Adrian Garcia
 -- File: Checkpoint2-script.sql
 -- ============================================================================
 
@@ -9,9 +9,9 @@
 -- SCHEMA MODIFICATIONS SINCE CHECKPOINT 1
 -- ============================================================================
 -- Modifications:
--- 1. Attribute within Almnond relation renamed to "est_yield_lbs_per_acre"
--- 2. Attriubte est_cost_per_acre removed due to being redundant
--- 3. Many attributes from Inventories were transfered to their own Products relation as to remove redundant information
+-- 1. Attribute within Almond relation renamed to "est_yield_lbs_per_acre"
+-- 2. Attribute est_cost_per_acre removed due to being redundant
+-- 3. Many attributes from Inventories were transferred to their own Products relation as to remove redundant information
 -- 4. "is_active" attribute was removed from Workers relation as we noticed none of our feature rely on it
 -- 5. "hours_approval_status" attribute removed from Chemical_application as it was redundant information.
 -- ============================================================================
@@ -23,42 +23,42 @@
 -- below. Each statement must sum to 100% across the 2 team members.
 --
 -- SECTION 1: SIMPLE STATEMENTS
--- Statement 01: [Member 1]: XX%, [Member 2]: XX%
--- Statement 02: [Member 1]: XX%, [Member 2]: XX%
--- Statement 03: [Member 1]: XX%, [Member 2]: XX%
--- Statement 04: [Member 1]: XX%, [Member 2]: XX%
--- Statement 05: [Member 1]: XX%, [Member 2]: XX%
--- Statement 06: [Member 1]: XX%, [Member 2]: XX%
--- Statement 07: [Member 1]: XX%, [Member 2]: XX%
--- Statement 08: [Member 1]: XX%, [Member 2]: XX%
--- Statement 09: [Member 1]: XX%, [Member 2]: XX%
--- Statement 10: [Member 1]: XX%, [Member 2]: XX%
+-- Statement 01: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 02: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 03: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 04: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 05: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 06: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 07: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 08: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 09: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 10: Bryan Soto: 50%, Adrian Garcia: 50%
 --
 -- SECTION 2: INTERMEDIATE STATEMENTS
--- Statement 11: [Member 1]: XX%, [Member 2]: XX%
--- Statement 12: [Member 1]: XX%, [Member 2]: XX%
--- Statement 13: [Member 1]: XX%, [Member 2]: XX%
--- Statement 14: [Member 1]: XX%, [Member 2]: XX%
--- Statement 15: [Member 1]: XX%, [Member 2]: XX%
--- Statement 16: [Member 1]: XX%, [Member 2]: XX%
--- Statement 17: [Member 1]: XX%, [Member 2]: XX%
--- Statement 18: [Member 1]: XX%, [Member 2]: XX%
--- Statement 19: [Member 1]: XX%, [Member 2]: XX%
--- Statement 20: [Member 1]: XX%, [Member 2]: XX%
--- Statement 21: [Member 1]: XX%, [Member 2]: XX%
+-- Statement 11: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 12: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 13: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 14: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 15: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 16: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 17: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 18: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 19: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 20: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 21: Bryan Soto: 50%, Adrian Garcia: 50%
 --
 -- SECTION 3: COMPLEX STATEMENTS
--- Statement 22: [Member 1]: XX%, [Member 2]: XX%
--- Statement 23: [Member 1]: XX%, [Member 2]: XX%
--- Statement 24: [Member 1]: XX%, [Member 2]: XX%
--- Statement 25: [Member 1]: XX%, [Member 2]: XX%
--- Statement 26: [Member 1]: XX%, [Member 2]: XX%
--- Statement 27: [Member 1]: XX%, [Member 2]: XX%
--- Statement 28: [Member 1]: XX%, [Member 2]: XX%
--- Statement 29: [Member 1]: XX%, [Member 2]: XX%
--- Statement 30: [Member 1]: XX%, [Member 2]: XX%
--- Statement 31: [Member 1]: XX%, [Member 2]: XX%
--- Statement 32: [Member 1]: XX%, [Member 2]: XX%
+-- Statement 22: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 23: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 24: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 25: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 26: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 27: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 28: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 29: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 30: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 31: Bryan Soto: 50%, Adrian Garcia: 50%
+-- Statement 32: Bryan Soto: 50%, Adrian Garcia: 50%
 -- ============================================================================
 
 -- Ensure SQLite foreign key constraints are enforced
@@ -85,44 +85,73 @@ FROM almonds
 WHERE est_profit_per_lb >= 0.2;
 
 -- ----------------------------------------------------------------------------
--- Statement 02: [Brief Title]
--- Explanation: [Explanation here].
+-- Statement 02: Viewing all users
+-- Explanation: Retrieves all users from the users table for administrative purposes.
 -- ----------------------------------------------------------------------------
 SELECT * FROM users; -- Admin view of all users
 
 -- ----------------------------------------------------------------------------
--- Statement 02: [Brief Title]
--- Explanation: [Explanation here].
+-- Statement 02: Adding a new user
+-- Explanation: Inserts a new user into the users table with their full name, email, role, and password.
 -- ----------------------------------------------------------------------------
 INSERT INTO users (full_name, email, role, password)
 VALUES ('Adrian Garcia', 'agarcia@gmail.com', 'admin', 'admin321'); -- a new user would input their own attributes here
 
 -- ----------------------------------------------------------------------------
--- Statement 02: [Brief Title]
--- Explanation: [Explanation here].
+-- Statement 02: Adding a new almond variety
+-- Explanation: Inserts a new almond variety into the almonds table with its estimated yield, profit per pound, and profit per acre.
 -- ----------------------------------------------------------------------------
 INSERT INTO almonds (variety_name, est_yield_lbs_per_acre, est_profit_per_lb, est_profit_per_acre)
 VALUES ('Yosemite', 2450.0, 0.30, 3850.0); -- new almond type would be added manually
 
 -- ----------------------------------------------------------------------------
--- Statement 02: [Brief Title]
+-- Statement 03: [Brief Title]
 -- Explanation: [Explanation here].
 -- ----------------------------------------------------------------------------
--- [Insert SQL Statement 02 Here];
+-- [Insert SQL Statement 03 Here];
 
 -- ----------------------------------------------------------------------------
--- Statement 02: [Brief Title]
+-- Statement 04: [Brief Title]
 -- Explanation: [Explanation here].
 -- ----------------------------------------------------------------------------
--- [Insert SQL Statement 02 Here];
+-- [Insert SQL Statement 04 Here];
 
 -- ----------------------------------------------------------------------------
--- Statement 02: [Brief Title]
+-- Statement 05: [Brief Title]
 -- Explanation: [Explanation here].
 -- ----------------------------------------------------------------------------
--- [Insert SQL Statement 02 Here];
+-- [Insert SQL Statement 05 Here];
 
--- [Continue Statements 03 through 10...]
+-- ----------------------------------------------------------------------------
+-- Statement 06: [Brief Title]
+-- Explanation: [Explanation here].
+-- ----------------------------------------------------------------------------
+-- [Insert SQL Statement 06 Here];
+
+-- ----------------------------------------------------------------------------
+-- Statement 07: [Brief Title]
+-- Explanation: [Explanation here].
+-- ----------------------------------------------------------------------------
+-- [Insert SQL Statement 07 Here];
+
+-- ----------------------------------------------------------------------------
+-- Statement 08: [Brief Title]
+-- Explanation: [Explanation here].
+-- ----------------------------------------------------------------------------
+-- [Insert SQL Statement 08 Here];
+
+-- ----------------------------------------------------------------------------
+-- Statement 09: [Brief Title]
+-- Explanation: [Explanation here].
+-- ----------------------------------------------------------------------------
+-- [Insert SQL Statement 09 Here];
+
+-- ----------------------------------------------------------------------------
+-- Statement 10: [Brief Title]
+-- Explanation: [Explanation here].
+-- ----------------------------------------------------------------------------
+-- [Insert SQL Statement 10 Here];
+
 
 
 -- ============================================================================
@@ -133,7 +162,7 @@ VALUES ('Yosemite', 2450.0, 0.30, 3850.0); -- new almond type would be added man
 
 -- ----------------------------------------------------------------------------
 -- Statement 11: Count of Products within all Inventories
--- Explanation: Computes the total count of each prodduct within the inventories of all Ranches.
+-- Explanation: Computes the total count of each product within the inventories of all Ranches.
 -- ----------------------------------------------------------------------------
 SELECT p.product_name, COUNT(p.id) as number_of_items
 FROM inventories as I
@@ -172,9 +201,8 @@ JOIN crew_size cs ON fb.id = cs.field_id -- relies on crew_size view
 WHERE fb.ranch_id = 3; -- This value would change depending on which user is viewing
 
 -- ----------------------------------------------------------------------------
--- Statement 15: CHANGE TITLE
--- Explanation: [1 to 2 sentences explaining the join logic, filtering, 
---              or conditional modification].
+-- Statement 15: Ranch field block and acreage totals
+-- Explanation: Joins ranches to their field blocks and sums each ranch's block count and total acreage, ordered from largest to smallest.
 -- ----------------------------------------------------------------------------
 SELECT ranches.id AS ranch_id, ranches.ranch_name, COUNT(field_blocks.id) AS field_blocks, SUM(field_blocks.acreage) AS total_acreage
 FROM ranches
@@ -183,28 +211,25 @@ GROUP BY ranches.id, ranches.ranch_name
 ORDER BY total_acreage DESC; -- orders them from greatest to least
 
 -- ----------------------------------------------------------------------------
--- Statement 12: CHANGE TITLE
--- Explanation: [1 to 2 sentences explaining the join logic, filtering, 
---              or conditional modification].
+-- Statement 12: Workers that are paid higher than the average (e.g spray certified workers will fall into this category).
+-- Explanation: Uses a subquery to find the overall average hourly rate, then lists the workers whose rate exceeds that average.
 -- ----------------------------------------------------------------------------
 SELECT id, full_name, hourly_rate
 FROM workers
 WHERE hourly_rate > (SELECT AVG(hourly_rate) FROM workers);
 
 -- ----------------------------------------------------------------------------
--- Statement 12: CHANGE TITLE
--- Explanation: [1 to 2 sentences explaining the join logic, filtering, 
---              or conditional modification].
+-- Statement 12: Number of crews managed per supervisor
+-- Explanation: Joins users to the crews they supervise and counts how many crews each supervisor is responsible for.
 -- ----------------------------------------------------------------------------
-SELECT users.id AS supervisor_id, users.full_name AS supervisor_name, COUNT(crews.id) AS field_blocks
+SELECT users.id AS supervisor_id, users.full_name AS supervisor_name, COUNT(crews.id) AS crews_managed
 FROM users
 JOIN crews ON users.id = crews.supervisor_id
 GROUP BY users.id, users.full_name;
 
 -- ----------------------------------------------------------------------------
--- Statement 12: CHANGE TITLE
--- Explanation: [1 to 2 sentences explaining the join logic, filtering, 
---              or conditional modification].
+-- Statement 12: Field blocks larger than average
+-- Explanation: Uses a scalar subquery on average acreage to list a given ranch's field blocks that are larger than the average, going from largest to smallest (e.g Descending order).
 -- ----------------------------------------------------------------------------
 
 SELECT acreage, ranch_id, managers_id
@@ -257,7 +282,7 @@ WHERE EXISTS (
 
 -- ----------------------------------------------------------------------------
 -- Statement 23: Inventory Stock Alerts
--- Explanation: Utlizes a CASE clause to indicate/alert which product stocks are Healthy/low/critical. 
+-- Explanation: Utilizes a CASE clause to indicate/alert which product stocks are Healthy/low/critical. 
 -- ----------------------------------------------------------------------------
 SELECT r.id AS Ranch_id, p.product_name ,i.current_stock, i.threshold AS threshold, 
     CASE
@@ -323,8 +348,8 @@ JOIN almonds a ON fp.almond_id = a.id
 WHERE fb.ranch_id = 1; -- This ranch_id can change depending on ranch
 
 -- ----------------------------------------------------------------------------
--- Statement 26: [Brief Title]
--- Explanation: [1 to 2 sentences explaining the complex query/trigger logic].
+-- Statement 26: Potential Profit per Field
+-- Explanation: Calculates the potential profit for each field by multiplying the estimated yield, profit per pound, acreage, and row percentage for each almond variety planted on that field. This will change based on the specific ranch.
 -- ----------------------------------------------------------------------------
 SELECT field_id , SUM((a.est_yield_lbs_per_acre * a.est_profit_per_lb * fb.acreage * (fp.row_percentage/100) )) AS potential_profit
 FROM field_plantings fp 
@@ -384,8 +409,8 @@ CREATE VIEW crew_size AS
     GROUP BY cr.field_id, cr.id;
 
 -- ----------------------------------------------------------------------------
--- Statement 30: [Brief Title]
--- Explanation: [1 to 2 sentences explaining the complex query/trigger logic].
+-- Statement 30: Specific Ranch Inventory Selection for Manager View 
+-- Explanation: This query selects the products in a specific ranch's inventory that are fertilizers, providing a view for the manager. For example, it helps the manager quickly identify available fertilizer products for a given ranch.
 -- ----------------------------------------------------------------------------
 SELECT products.product_name
 FROM inventories i
@@ -399,8 +424,8 @@ FROM products
 WHERE category = 'fertilizer'; -- changes based on what the manager is looking for in inventory
 
 -- ----------------------------------------------------------------------------
--- Statement 30: [Brief Title]
--- Explanation: [1 to 2 sentences explaining the complex query/trigger logic].
+-- Statement 31: Field Block Profit Ranking
+-- Explanation: Ranks field blocks within each ranch based on their projected profit. These will appear for the owner to see where most of their profit is coming from.
 -- ----------------------------------------------------------------------------
 SELECT fb.ranch_id,
        fb.id AS field_block_id,
@@ -417,8 +442,8 @@ GROUP BY fb.ranch_id, fb.id
 ORDER BY fb.ranch_id, profit_rank;
 
 -- ----------------------------------------------------------------------------
--- Statement 30: [Brief Title]
--- Explanation: [1 to 2 sentences explaining the complex query/trigger logic].
+-- Statement 32: Inventory consumption trigger
+-- Explanation: This trigger automatically updates the inventory when a chemical application is made,ensuring that the stock does not go below zero.
 -- ----------------------------------------------------------------------------
 DROP TRIGGER IF EXISTS consume_inventory_on_application; -- removes the old copy
 CREATE TRIGGER consume_inventory_on_application -- creates a new copy
