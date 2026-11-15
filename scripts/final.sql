@@ -99,59 +99,69 @@ VALUES ('Adrian Garcia', 'agarcia@gmail.com', 'admin', 'admin321'); -- a new use
 
 -- ----------------------------------------------------------------------------
 -- Statement 02: Adding a new almond variety
--- Explanation: Inserts a new almond variety into the almonds table with its estimated yield, profit per pound, and profit per acre.
+-- Explanation: Inserts a new almond variety into the almonds table with its estimated yield and profit per pound.
 -- ----------------------------------------------------------------------------
-INSERT INTO almonds (variety_name, est_yield_lbs_per_acre, est_profit_per_lb, est_profit_per_acre)
-VALUES ('Yosemite', 2450.0, 0.30, 3850.0); -- new almond type would be added manually
+INSERT INTO almonds (variety_name, est_yield_lbs_per_acre, est_profit_per_lb)
+VALUES ('Yosemite', 2450.0, 0.30); -- new almond type would be added manually
 
 -- ----------------------------------------------------------------------------
--- Statement 03: [Brief Title]
--- Explanation: [Explanation here].
+-- Statement 03: Worker's hourly rate increase
+-- Explanation: Increases the hourly rate of all workers by 10%.
 -- ----------------------------------------------------------------------------
--- [Insert SQL Statement 03 Here];
+UPDATE workers 
+SET hourly_rate = (hourly_rate * 1.10);
 
 -- ----------------------------------------------------------------------------
--- Statement 04: [Brief Title]
--- Explanation: [Explanation here].
+-- Statement 04: Promote a worker to spray-certified status
+-- Explanation: Updates the status of a specific worker to 'spray-certified'.
 -- ----------------------------------------------------------------------------
--- [Insert SQL Statement 04 Here];
+UPDATE workers 
+SET able_to_spray = TRUE 
+WHERE id = 39;
 
 -- ----------------------------------------------------------------------------
--- Statement 05: [Brief Title]
--- Explanation: [Explanation here].
+-- Statement 05: Worker termination/fired
+-- Explanation: Deletes a specific worker from the workers table.
 -- ----------------------------------------------------------------------------
--- [Insert SQL Statement 05 Here];
+DELETE FROM workers
+WHERE id = 40;
 
 -- ----------------------------------------------------------------------------
--- Statement 06: [Brief Title]
--- Explanation: [Explanation here].
+-- Statement 06: Retrieve all products from the inventories table
+-- Explanation: Managers view all products they have in their ranch inventory.
 -- ----------------------------------------------------------------------------
--- [Insert SQL Statement 06 Here];
+SELECT product_id, current_stock 
+FROM inventories 
+WHERE ranch_id = 1;
 
 -- ----------------------------------------------------------------------------
--- Statement 07: [Brief Title]
--- Explanation: [Explanation here].
+-- Statement 07: Retrieve product details for purchase or browsing
+-- Explanation: Gets all the details of each product. Useful for the manager view.
 -- ----------------------------------------------------------------------------
--- [Insert SQL Statement 07 Here];
+SELECT product_name, unit_of_measure, unit_cost, category 
+FROM products;
 
 -- ----------------------------------------------------------------------------
--- Statement 08: [Brief Title]
--- Explanation: [Explanation here].
+-- Statement 08: Add a new worker to the workers table
+-- Explanation: Adds a new worker with the specified details to the workers table.
 -- ----------------------------------------------------------------------------
--- [Insert SQL Statement 08 Here];
+INSERT INTO workers (id, full_name, hourly_rate, able_to_spray)
+VALUES (40, 'John McArthur', 23.00, TRUE);
 
 -- ----------------------------------------------------------------------------
--- Statement 09: [Brief Title]
--- Explanation: [Explanation here].
+-- Statement 09: Retrieve products with unit cost greater than or equal to 110
+-- Explanation: Retrieves the product number, name, and unit cost for products with a unit cost of 110 or more.
 -- ----------------------------------------------------------------------------
--- [Insert SQL Statement 09 Here];
+SELECT id AS product_number, product_name AS product, unit_cost
+FROM products
+WHERE unit_cost >= 110;
 
 -- ----------------------------------------------------------------------------
--- Statement 10: [Brief Title]
--- Explanation: [Explanation here].
+-- Statement 10: Retrieve the maximum hourly rate among all workers
+-- Explanation: Retrieves the highest hourly rate from the workers table.
 -- ----------------------------------------------------------------------------
--- [Insert SQL Statement 10 Here];
-
+SELECT MAX(hourly_rate)
+FROM workers;
 
 
 -- ============================================================================
@@ -259,6 +269,7 @@ WHERE est_profit_per_lb >= (
     SELECT AVG(est_profit_per_lb)
     FROM almonds)
 ORDER BY est_profit_per_lb DESC;
+
 
 -- ============================================================================
 -- SECTION 3: COMPLEX STATEMENTS (Roughly 10 Statements)
