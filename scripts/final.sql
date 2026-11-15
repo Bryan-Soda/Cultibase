@@ -14,8 +14,11 @@
 --  explicitly state: "No modifications made to the Checkpoint 1 schema."
 --
 -- Modifications:
--- 1. [Description of schema modification 1, or None]
--- 2. [Description of schema modification 2]
+-- 1. Attribute within Almnond relation renamed to "est_yield_lbs_per_acre"
+-- 2. Attriubte est_cost_per_acre removed due to being redundant
+-- 3. Many attributes from Inventories were transfered to their own Products relation as to remove redundant information
+-- 4. "is_active" attribute was removed from Workers relation as we noticed none of our feature rely on it
+-- 5. "hours_approval_status" attribute removed from Chemical_application as it was redundant information.
 -- ============================================================================
 
 -- ============================================================================
@@ -135,8 +138,7 @@ VALUES ('Yosemite', 2450.0, 0.30, 3850.0); -- new almond type would be added man
 
 -- ----------------------------------------------------------------------------
 -- Statement 11: Count of Products within all Inventories
--- Explanation: [1 to 2 sentences explaining the join logic, filtering, 
---              or conditional modification].
+-- Explanation: Computes the total count of each prodduct within the inventories of all Ranches.
 -- ----------------------------------------------------------------------------
 SELECT p.product_name, COUNT(p.id) as number_of_items
 FROM inventories as I
@@ -145,8 +147,7 @@ GROUP BY product_name;
 
 -- ----------------------------------------------------------------------------
 -- Statement 12: Highlight on Ranch where stock is below threshold
--- Explanation: [1 to 2 sentences explaining the join logic, filtering, 
---              or conditional modification].
+-- Explanation: Retrieves owner id's, their ranch, name, and email where they have stock below the their inventory threshold.
 -- ----------------------------------------------------------------------------
 SELECT user.id ,r.ranch_name, user.full_name, user.email 
 FROM ranches AS r
@@ -156,9 +157,8 @@ WHERE inv.current_stock < inv.threshold
 GROUP BY user.id;
 
 -- ----------------------------------------------------------------------------
--- Statement 13: CHANGE TITLE
--- Explanation: [1 to 2 sentences explaining the join logic, filtering, 
---              or conditional modification].
+-- Statement 13: Manager Field Summaries
+-- Explanation: Lists the crews and their members of all ranch blocks that the Manager is managing.
 -- ----------------------------------------------------------------------------
 SELECT fb.id AS Field_block_id, fb.acreage, cr.work_date
 FROM field_blocks fb
@@ -168,9 +168,8 @@ WHERE fb.managers_id = 14 --This would vary
 ORDER BY Field_block_id ASC;
 
 -- ----------------------------------------------------------------------------
--- Statement 14: CHANGE TITLE
--- Explanation: [1 to 2 sentences explaining the join logic, filtering, 
---              or conditional modification].
+-- Statement 14: Crew average size
+-- Explanation: Computes the average crew size among all field blocks.
 -- ----------------------------------------------------------------------------
 SELECT AVG(cs.worker_count) AS avg_crew_size
 FROM field_blocks fb
@@ -220,9 +219,8 @@ AND ranch_id == 2 -- based on which owner is viewing their ranch
 ORDER BY acreage DESC;
 
 -- ----------------------------------------------------------------------------
--- Statement 12: CHANGE TITLE
--- Explanation: [1 to 2 sentences explaining the join logic, filtering, 
---              or conditional modification].
+-- Statement 12: Cost of Chemical Application
+-- Explanation: Computes the cost of application for each category. This scope of the cost is for a particular ranch at a time. 
 -- ----------------------------------------------------------------------------
 SELECT p.category, SUM(p.unit_cost * ca.amount_applied) AS application_cost
 FROM ranches r
@@ -232,9 +230,8 @@ JOIN chem_applications ca ON i.id = ca.inventory_id
 WHERE r.id = 1
 GROUP BY p.category;
 -- ----------------------------------------------------------------------------
--- Statement 12: CHANGE TITLE
--- Explanation: [1 to 2 sentences explaining the join logic, filtering, 
---              or conditional modification].
+-- Statement 12: Almonds at/above average almond profit 
+-- Explanation: First computes the average profit of all almonds, and then lists all almonds at or above the average profit.
 -- ----------------------------------------------------------------------------
 SELECT *
 FROM almonds
@@ -252,8 +249,8 @@ ORDER BY est_profit_per_lb DESC;
 -- ============================================================================
 
 -- ----------------------------------------------------------------------------
--- Statement 22: [Brief Title]
--- Explanation: [1 to 2 sentences explaining the complex query/trigger logic].
+-- Statement 22: Active Field Blocks
+-- Explanation: Lists the field blocks where there are assigned crews. Utilizes an Exist clause to select the field blocks with active crews on them.
 -- ----------------------------------------------------------------------------
 SELECT f.id AS Field_block_id, ranch_id
 FROM field_blocks AS f
@@ -264,8 +261,8 @@ WHERE EXISTS (
     );
 
 -- ----------------------------------------------------------------------------
--- Statement 23: [Brief Title]
--- Explanation: [1 to 2 sentences explaining the complex query/trigger logic].
+-- Statement 23: Inventory Stock Alerts
+-- Explanation: Utlizes a CASE clause to indicate/alert which product stocks are Healthy/low/critical. 
 -- ----------------------------------------------------------------------------
 SELECT r.id AS Ranch_id, p.product_name ,i.current_stock, i.threshold AS threshold, 
     CASE
@@ -280,8 +277,8 @@ WHERE r.id = 1 -- This can be removed/changed to see all statuses of the ranches
 ORDER BY r.id ASC;
 
 -- ----------------------------------------------------------------------------
--- Statement 24: [Brief Title]
--- Explanation: [1 to 2 sentences explaining the complex query/trigger logic].
+-- Statement 24: HR entity list 
+-- Explanation: Utilizes an all_workers VIEW to combine all HR entities. All HR entities from a specific ranch can then be highlighted.
 -- ----------------------------------------------------------------------------
 SELECT full_name, role
 FROM all_workers
@@ -316,8 +313,8 @@ CREATE VIEW all_workers AS
     JOIN field_blocks fb ON c.field_id = fb.id;
 
 -- ----------------------------------------------------------------------------
--- Statement 25: [Brief Title]
--- Explanation: [1 to 2 sentences explaining the complex query/trigger logic].
+-- Statement 25: Almonds not Planted
+-- Explanation: Finds all almonds that are not currently being planted on any field block's from a specific ranch.
 -- ----------------------------------------------------------------------------
 SELECT variety_name
 FROM almonds
@@ -344,8 +341,8 @@ ORDER BY field_id ASC;
 
 
 -- ----------------------------------------------------------------------------
--- Statement 27: [Brief Title]
--- Explanation: [1 to 2 sentences explaining the complex query/trigger logic].
+-- Statement 27: Inventory Insertion Validation
+-- Explanation: A trigger where when adding a new tuple to the chem_application relation, the inventory ranch.id and the fieldblock ranch.id MUST be the same; else the insertion aborts.  
 -- ----------------------------------------------------------------------------
 CREATE TRIGGER validate_ranch_inventory_insert
 BEFORE INSERT ON chem_applications
@@ -361,8 +358,8 @@ BEGIN
         WHERE id = NEW.inventory_id);
 END;
 -- ----------------------------------------------------------------------------
--- Statement 28: [Brief Title]
--- Explanation: [1 to 2 sentences explaining the complex query/trigger logic].
+-- Statement 28: Inventory Update Validation
+-- Explanation: A trigger where an update aborts if the fieldblock and the inventory do not come from the same ranch.
 -- ----------------------------------------------------------------------------
 CREATE TRIGGER validate_ranch_inventory_update
 BEFORE UPDATE OF inventory_id, field_block_id ON chem_applications
@@ -380,8 +377,8 @@ BEGIN
 END;
 
 -- ----------------------------------------------------------------------------
--- Statement 29: [Brief Title]
--- Explanation: [1 to 2 sentences explaining the complex query/trigger logic].
+-- Statement 29: Crew Size View
+-- Explanation: Creates a crew_size view that lists the field each crew is a part of and the workforce they have
 -- ----------------------------------------------------------------------------
 DROP VIEW IF EXISTS crew_size;
 
