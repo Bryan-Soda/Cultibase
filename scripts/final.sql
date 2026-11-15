@@ -1,18 +1,13 @@
 -- ============================================================================
 -- CSE 111 Fall 2026: Project Checkpoint 2 Script
--- Project Title: [Insert Project Title Here]
--- Team Members: [Member 1 Name], [Member 2 Name]
+-- Project Title: Cultibase
+-- Team Members: Adrian Garcia, Bryan Soto
 -- File: Checkpoint2-script.sql
 -- ============================================================================
 
 -- ============================================================================
 -- SCHEMA MODIFICATIONS SINCE CHECKPOINT 1
 -- ============================================================================
--- Explain any modifications to your relational schema made since Checkpoint 1.
--- (e.g., added indexes, modified check constraints, renamed columns, or 
---  clarified weak entity vs. junction relationships). If no changes were made, 
---  explicitly state: "No modifications made to the Checkpoint 1 schema."
---
 -- Modifications:
 -- 1. Attribute within Almnond relation renamed to "est_yield_lbs_per_acre"
 -- 2. Attriubte est_cost_per_acre removed due to being redundant
