@@ -1,0 +1,104 @@
+from flask import Flask, jsonify, request, render_template
+from flask_sqlalchemy import SQLAlchemy
+from flask_admin import Admin
+from flask_admin.contrib.sqla import ModelView
+import os
+from flask_cors import CORS
+# import bcrypt #used for hashing passwords
+
+from dotenv import load_dotenv
+
+load_dotenv()
+
+app = Flask(__name__)
+cors = CORS(app, origins='*')
+
+basedir = os.path.abspath(os.path.dirname(__file__))
+
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'Cultibase.db')
+
+db = SQLAlchemy(app)
+
+class Users(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    full_name = db.Column(db.String(32))
+    email = db.Column(db.String(32), nullable=False, unique=True)
+    role = db.Column(db.String(32), nullable=False)
+    password = db.Column(db.String)
+    
+class Ranches(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    owner_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete="RESTRICT"), nullable=False)
+    ranch_name = db.Column(db.String(32), nullable=False) 
+    location = db.Column(db.String(32), nullable=False)
+    total_acreage = db.Column(db.Float)
+
+class Field_blocks(db.Model): 
+    id = db.Column(db.Integer, primary_key=True)
+    acreage = db.Column(db.Numeric(10,2), nullable=False)
+    ranch_id = db.Column(db.Integer, db.ForeignKey('ranches.id'), nullable=False)
+    managers_id = db.Column(db.Integer, db.ForeignKey('users.id'), nullable=False)
+    
+class Field_plantings(db.Model): 
+    id = db.Column(db.Integer, primary_key=True)
+    almond_id = db.Column(db.Integer, db.ForeignKey('almonds.id'), nullable=False)
+    field_id = db.Column(db.Integer, db.ForeignKey('field_blocks.id'), nullable=False)
+    planting_year = db.Column(db.String, nullable=False)
+    row_percentage = db.Column(db.Integer())
+
+class Inventories(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    ranch_id = db.Column(db.Integer, db.ForeignKey('ranches.id'), nullable=False)
+    product_id = db.Column(db.Integer, db.ForeignKey('products.id'), nullable=False)
+    current_stock = db.Column(db.Numeric(10,2))
+    threshold = db.Column(db.Float)
+
+class Almonds(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    variety_name = db.Column(db.String, nullable=False, unique=True) 
+    est_yield_lbs_per_acre = db.Column(db.Numeric(10,2), nullable=False)
+    est_profit_per_lb = db.Column(db.Numeric(10,2), nullable=False)
+
+class Products(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    product_name = db.Column(db.String, unique=True)
+    unit_of_measure = db.Column(db.String, nullable=False)
+    unit_cost = db.Column(db.Numeric(10,2), nullable=False)
+    category = db.Column(db.String, nullable=False)
+
+class Workers(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    full_name = db.Column(db.String, nullable=False)
+    hourly_rate = db.Column(db.Float, nullable=False)
+    able_to_spray = db.Column(db.Boolean, default=False)
+        
+class Crews(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    supervisor_id = db.Column(db.Integer, db.ForeignKey('users.id', ondelete='RESTRICT'), nullable=False)
+    field_id = db.Column(db.Integer, db.ForeignKey('field_blocks.id', ondelete='RESTRICT'), nullable=False)
+    work_date = db.Column(db.String)
+    
+class Crew_members(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    worker_id = db.Column(db.Integer, db.ForeignKey('workers.id', ondelete='RESTRICT'), nullable=False)
+    crew_id = db.Column(db.Integer, db.ForeignKey('crews.id', ondelete='RESTRICT'), nullable=False)
+    hours_worked = db.Column(db.Float)
+    hours_approved_status = db.Column(db.String, default='Pending')
+    
+class Chem_applications(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    inventory_id = db.Column(db.Integer, db.ForeignKey('inventories.id'), nullable=False)
+    crew_member_id = db.Column(db.Integer, db.ForeignKey('crew_members.id'), nullable=False)
+    spray_start = db.Column(db.String, nullable=False)
+    spray_end = db.Column(db.String, nullable=False)
+    reentry_interval = db.Column(db.Integer, nullable=False, default=0)
+    amount_applied = db.Column(db.Float)
+
+@app.route('/')
+def index():
+    return "Hello Cultibase world!"
+
+@app.route('/auth', methods=['POST'])
+def authenticate():
+    data = request.get_json()
+    print("Raw data:", data)
