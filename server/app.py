@@ -11,11 +11,12 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
-cors = CORS(app, origins='*')
+cors = CORS(app, origins=[os.getenv("FRONTEND_URL", 'http://localhost:5173')])
 
 basedir = os.path.abspath(os.path.dirname(__file__))
 
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///' + os.path.join(basedir, 'Cultibase.db')
+app.config['SQLALCHEMY_TRACK_MODIFCATIONS'] = False
 
 db = SQLAlchemy(app)
 
@@ -102,3 +103,27 @@ def index():
 def authenticate():
     data = request.get_json()
     print("Raw data:", data)
+
+    email_input = data["email"]
+    password_input = data["password"]
+
+    user = Users.query.filter_by(email=email_input).first()
+    
+    if user is None:
+        print('DNE')
+        return {'error': 'user email not found'}
+    else:
+        print('User exists')
+
+    if password_input == user.password:
+        print('Password matches.')
+        return {'role': user.role, 'id': user.id , 'full_name': user.full_name}
+
+
+
+def main():
+    with app.app_context():
+        db.create_all()
+if __name__ == "__main__":
+    app.run(debug=True)
+    
