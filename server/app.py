@@ -1,5 +1,7 @@
 from flask import Flask, jsonify, request, render_template
 from flask_sqlalchemy import SQLAlchemy
+from sqlalchemy import select
+from sqlalchemy.exc import SQLAlchemyError
 from flask_admin import Admin
 from flask_admin.contrib.sqla import ModelView
 import os
@@ -115,10 +117,42 @@ def authenticate():
     else:
         print('User exists')
 
-    if password_input == user.password:
-        print('Password matches.')
-        return {'role': user.role, 'id': user.id , 'full_name': user.full_name}
+    if password_input != user.password:
+        print('Password Does Not match.')
+    return {'role': user.role, 'id': user.id , 'full_name': user.full_name}, 200
 
+@app.route('/ranch/<int:user_id>', methods=['GET'])
+def get_ranch(user_id):
+    stmt = (
+        select(Ranches)
+        .join(Users, Users.id == Ranches.owner_id)
+        .where(Users.id == user_id)
+    )
+
+    user = db.session.get(Users, user_id)
+
+    if user is None:
+        return {'error': 'User not found'}, 404
+
+    role = user.role
+
+    if role != "Owner":
+        return {'error': 'Unauthorized access'}, 400
+
+    try:
+        ranch = db.session.scalar(stmt)
+    except SQLAlchemyError as e:
+        db.session.rollback()
+        return {'error': 'Query failed'}, 500
+
+    if ranch is None:
+        print('ranch DNE')
+        return {'error': 'ranch not found for user'}, 404
+    return jsonify({
+        'ranch_id': ranch.id, 
+        'ranch_name': ranch.ranch_name, 
+        'location': ranch.location , 
+        'total_acreage': ranch.total_acreage}), 200
 
 
 def main():

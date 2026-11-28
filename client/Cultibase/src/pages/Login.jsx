@@ -33,8 +33,8 @@ const Login = () => {
             localStorage.setItem("role", data.role);
             localStorage.setItem("fullName", data.full_name);
 
-            if (data.role === "Manager"){
-                navigate("/manager")
+            if (data.role === "Owner"){
+                navigate("/owner")
             }
             
         }
