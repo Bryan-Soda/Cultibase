@@ -4,12 +4,14 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 // Pages:
 import Login from './pages/Login'
 import OwnerDB from './pages/OwnerDashboard'
+import DashboardTest from './pages/DashboardTest'
 
 const App = () => {
   const userRole = localStorage.getItem("role");
   return (
     <Routes>
       <Route path='/' element = {<Login/>} />
+      <Route path='/dashboard-test' element={<DashboardTest/>} />
 
       <Route path="/owner" element = { userRole === "Owner" ? (<OwnerDB/>):(<Navigate to='/'/>)}>
       {/* This structure allows for further sub-routes if needed */}
