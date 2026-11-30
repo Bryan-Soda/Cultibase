@@ -1,59 +1,166 @@
-import React, { useState } from 'react'
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import {
+  Box,
+  Button,
+  Container,
+  TextField,
+  Typography,
+  Paper,
+  Alert,
+  CircularProgress,
+  InputAdornment,
+  IconButton,
+} from '@mui/material';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
 
 const Login = () => {
-    const[email, setEmail] = useState('');
-    const[password, setPassword] = useState('');
-    const API = "http://127.0.0.1:5000"; //default api url
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
-    const navigate = useNavigate();
+  const API = 'http://127.0.0.1:5000';
+  const navigate = useNavigate();
 
+  const auth = async () => {
+    setError('');
 
-    const auth = async () =>{
-        if(!email || !password){
-            console.error("Name and password are required")
-            return;
-        }
+    if (!email || !password) {
+      setError('Email and password are required.');
+      return;
+    }
 
-        try{
-            const response = await fetch(`${API}/auth`, {
-                method: "POST",
-                headers:{"Content-Type":"application/json",},
-                body: JSON.stringify({email: email, password: password})
-            });
-            const data = await response.json();
+    setLoading(true);
 
-            if(!response.ok){
-                console.error("ERROR", data);
-                return;
-            }
-            console.log("SUCCESS", data);
+    try {
+      const response = await fetch(`${API}/auth`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await response.json();
 
-            localStorage.setItem("userId", data.id);
-            localStorage.setItem("role", data.role);
-            localStorage.setItem("fullName", data.full_name);
+      if (!response.ok) {
+        setError(data.error || 'Login failed. Please try again.');
+        return;
+      }
 
-            if (data.role === "Owner"){
-                navigate("/owner")
-            }
-            
-        }
-        catch(err){
-            console.error("API_ERROR", err);
-        }
-    };
+      localStorage.setItem('userId', data.id);
+      localStorage.setItem('role', data.role);
+      localStorage.setItem('fullName', data.full_name);
 
-    return (
-        <div>
-            <label>Email:</label>
-            <input value={email} onChange={e => setEmail(e.target.value)}/>
-            <br/>
-            <label>Password:</label>
-            <input value={password} onChange={e => setPassword(e.target.value)}/>
-            <br/>
-            <button onClick={auth}>Login</button>
-        </div>
-  )
-}
+      if (data.role === 'Owner') {
+        navigate('/owner');
+      }
+    } catch (err) {
+      console.error('API_ERROR', err);
+      setError('Unable to reach the server. Please try again later.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-export default Login
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter') auth();
+  };
+
+  return (
+    <Box
+      sx={{
+        minHeight: '100vh',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        bgcolor: '#f5f5f5',
+      }}
+    >
+      <Container maxWidth="xs">
+        <Paper elevation={3} sx={{ p: 4, borderRadius: 2 }}>
+          {/* ── Branding ── */}
+          <Typography
+            variant="h4"
+            align="center"
+            gutterBottom
+            sx={{ fontWeight: 700, color: '#2e7d32' }}
+          >
+            Cultibase
+          </Typography>
+
+          <Typography
+            variant="body2"
+            align="center"
+            sx={{ mb: 3, color: 'text.secondary' }}
+          >
+            Sign in to manage your ranch
+          </Typography>
+
+          {/* ── Error alert ── */}
+          {error && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {error}
+            </Alert>
+          )}
+
+          {/* ── Email field ── */}
+          <TextField
+            label="Email"
+            type="email"
+            fullWidth
+            variant="outlined"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            onKeyDown={handleKeyDown}
+            sx={{ mb: 2 }}
+            autoFocus
+          />
+
+          {/* ── Password field ── */}
+          <TextField
+            label="Password"
+            type={showPassword ? 'text' : 'password'}
+            fullWidth
+            variant="outlined"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onKeyDown={handleKeyDown}
+            sx={{ mb: 3 }}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    edge="end"
+                    aria-label="toggle password visibility"
+                  >
+                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
+
+          {/* ── Submit button ── */}
+          <Button
+            fullWidth
+            variant="contained"
+            size="large"
+            onClick={auth}
+            disabled={loading}
+            sx={{
+              py: 1.5,
+              fontWeight: 600,
+              bgcolor: '#2e7d32',
+              '&:hover': { bgcolor: '#1b5e20' },
+            }}
+          >
+            {loading ? <CircularProgress size={24} color="inherit" /> : 'Login'}
+          </Button>
+        </Paper>
+      </Container>
+    </Box>
+  );
+};
+
+export default Login;
