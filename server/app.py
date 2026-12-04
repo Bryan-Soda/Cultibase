@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, request, render_template
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import select
+from sqlalchemy import select, func
 from sqlalchemy.exc import SQLAlchemyError
 from flask_admin import Admin
 from flask_admin.contrib.sqla import ModelView
@@ -182,6 +182,73 @@ def get_planted_info(field_id):
     
     return jsonify(result), 200
 
+@app.route('/ranch-summary/<int:ranch_id>', methods=['GET'])
+def get_ranch_summary(ranch_id):
+
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return None, ({'error': 'Ranch not found'}, 404)
+
+    
+    field_stmt = (select(Field_blocks.id, Field_blocks.acreage, Field_blocks.managers_id, Users.full_name.label('manager'), func.count(Crews.id).label('crew_count'),)
+            .join(Users, Users.id == Field_blocks.managers_id)
+            .outerjoin(Crews, Crews.field_id == Field_blocks.id)
+            .where(Field_blocks.ranch_id == ranch_id)
+            .group_by(Field_blocks.id, Field_blocks.acreage, Field_blocks.managers_id, Users.full_name)
+            .order_by(Field_blocks.id))
+    rows = db.session.execute(field_stmt)
+    fields = []
+
+    for row in rows:
+        fields.append({
+            'id': row.id,
+            'acreage': float(row.acreage),
+            'manager_id': row.managers_id,
+            'manager': row.manager,
+            'crewCount': row.crew_count, 
+        })
+    acreage = 0.0
+    for f in fields:
+        acreage += f["acreage"]
+    computed_acreage = round(acreage, 2)
+    total_acreage = 0.0
+    if ranch.total_acreage is not None:
+        total_acreage = ranch.total_acreage
+    else:
+        total_acreage = computed_acreage
+
+    inventory_stmt = (select(func.count(Inventories.id)).where(Inventories.ranch_id == ranch_id))
+    inventory_count = db.session.scalar(inventory_stmt)
+
+    worker_stmt =  (select(func.count(func.distinct(Workers.id)))
+                    .join(Crew_members, Crew_members.worker_id == Workers.id)
+                    .join(Crews, Crews.id == Crew_members.crew_id)
+                    .join(Field_blocks, Field_blocks.id == Crews.field_id)
+                    .where(Field_blocks.ranch_id == ranch_id))
+    worker_count = db.session.scalar(worker_stmt)
+
+    crew_stmt = (select(func.count(Crews.id))
+                .join(Field_blocks, Field_blocks.id == Crews.field_id)
+                .where(Field_blocks.ranch_id == ranch_id))
+    crew_count = db.session.scalar(crew_stmt)
+
+    almond_stmt = (select(func.count(Almonds.id)))
+    almond_count = db.session.scalar(almond_stmt)
+
+    return jsonify({
+            'ranch_id': ranch.id,
+            'ranch_name': ranch.ranch_name,
+            'location': ranch.location,
+            'total_acreage': total_acreage,
+            'field_block_count': len(fields),
+            'inventory_count': inventory_count,
+            'worker_count': worker_count,
+            'crew_count': crew_count,
+            'almond_variety_count': almond_count,
+            'field_blocks': fields,
+        }), 200
+
+    
 def main():
     with app.app_context():
         db.create_all()
