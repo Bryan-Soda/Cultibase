@@ -300,6 +300,56 @@ def get_ranch_staff(ranch_id):
 
     return jsonify(staff), 200
 
+@app.route('/crews/<int:ranch_id>', methods=['GET'])
+def get_crews(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return None, ({'error': 'Ranch not found'}, 404)
+
+    stmt = (select(Crews, Users)
+            .join(Field_blocks, Field_blocks.id == Crews.field_id)
+            .join(Users, Users.id == Crews.supervisor_id)
+            .where(Field_blocks.ranch_id == ranch_id)
+            .order_by(Crews.work_date.desc(), Crews.id.desc()))
+    crew_rows = db.session.execute(stmt)
+    crew_ids = []
+    members_by_crew = {}
+    for crew, supervisor in crew_rows:
+        crew_ids.append(crew.id)
+        members_by_crew[crew.id] = []
+    if crew_ids:
+        member_stmt = (select(Crew_members, Workers)
+                       .join(Workers, Workers.id == Crew_members.worker_id)
+                       .where(Crew_members.crew_id.in_(crew_ids))
+                       .order_by(Crew_members.id))
+        member_rows = db.session.execute(member_stmt)
+        for cm, worker in member_rows:
+            members_by_crew[cm.crew_id].append({
+                'crew_member_id': cm.id,
+                'worker_id': worker.id,
+                'full_name': worker.full_name,
+                'hourly_rate': worker.hourly_rate,
+                'able_to_spray': worker.able_to_spray,
+                'hours_worked': cm.hours_worked,
+                'hours_approved_status': cm.hours_approved_status
+            })
+    result = []
+    for crew, supervisor in crew_rows:
+        data = members_by_crew.get(crew.id, [])
+        membes_names = []
+        for m in membes_names:
+            membes_names.append(member['full_name'])
+        result.append({
+            'id': crew.id,
+            'supervisor_id': supervisor.id,
+            'supervisor': supervisor.full_name,
+            'field_id': crew.field_id,
+            'work_date': crew.work_date,
+            'members': membes_names,
+            'member_details': data
+        })
+    return jsonify(result), 200
+
 def main():
     with app.app_context():
         db.create_all()
