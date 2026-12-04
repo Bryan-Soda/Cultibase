@@ -104,8 +104,31 @@ def load_json():
     db.session.commit()
     print('done.')
 
+def calculate_ranch_total_acreage():
+    """Sum field_blocks acreage per ranch and update each ranch's total_acreage."""
+    totals_by_ranch = dict(
+        db.session.query(
+            Field_blocks.ranch_id,
+            db.func.sum(Field_blocks.acreage),
+        )
+        .group_by(Field_blocks.ranch_id)
+        .all()
+    )
+
+    totals = {}
+    for ranch in Ranches.query.all():
+        total = round(float(totals_by_ranch.get(ranch.id) or 0), 2)
+        ranch.total_acreage = total
+        totals[ranch.id] = total
+
+    db.session.commit()
+    return totals
+
 if __name__ == '__main__':
     with app.app_context():
         db.drop_all()
         db.create_all()
         load_json()
+        totals = calculate_ranch_total_acreage()
+        for ranch_id, total in sorted(totals.items()):
+            print(f'ranch {ranch_id:<14} total_acreage={total}')
