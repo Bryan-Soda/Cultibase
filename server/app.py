@@ -350,6 +350,50 @@ def get_crews(ranch_id):
         })
     return jsonify(result), 200
 
+@app.route('/inventory/<int:ranch_id>', methods=['GET'])
+def get_inventory(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return None, ({'error': 'Ranch not found'}, 404)
+
+    stmt = ( select(Inventories, Products)
+            .join(Products, Products.id == Inventories.product_id)
+            .where(Inventories.ranch_id == ranch_id)
+            .order_by(Inventories.id))
+    rows = db.session.execute(stmt)
+
+    result = []
+
+    for inv, product in rows:
+        if inv.current_stock is not None:
+            curr_stock = float(inv.current_stock)
+        else:
+            curr_stock = 0.0
+        if inv.threshold is not None:
+            threshold = float(inv.threshold)
+        else:
+            threshold = 0.0
+        
+        if curr_stock < threshold:
+            stock_status = 'Critically Low Stock'
+        elif curr_stock < threshold * 1.1:
+            stock_status = 'Low Stock'
+        else:
+            stock_status = 'Well-stocked'
+        
+        result.append({
+            'id': inv.id,
+            'product_id': product.id,
+            'product_name': product.product_name,
+            'category': product.category,
+            'current_stock': curr_stock,
+            'threshold': threshold,
+            'unit': product.unit_of_measure,
+            'unit_cost': float(product.unit_cost),
+            'stock_status': stock_status,
+        })
+    return jsonify(result), 200
+
 def main():
     with app.app_context():
         db.create_all()
