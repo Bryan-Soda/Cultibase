@@ -248,7 +248,58 @@ def get_ranch_summary(ranch_id):
             'field_blocks': fields,
         }), 200
 
-    
+@app.route('/staff/<int:ranch_id>', methods=['GET'])
+def get_ranch_staff(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return None, ({'error': 'Ranch not found'}, 404)
+
+    staff = []
+    seen = set()
+
+    def add_person(id, name, role):
+        key = (role, id)
+        if key not in seen:
+            seen.add(key)
+            staff.append({
+                'id': id,
+                'full_name': name,
+                'role': role,
+            })
+
+    owner = db.session.get(Users, ranch.owner_id)
+    if owner is not None:
+        add_person(owner.id, owner.full_name, owner.role)
+
+    managers_stmt = (select(Users)
+                    .join(Field_blocks, Field_blocks.managers_id == Users.id)
+                    .where(Field_blocks.ranch_id == ranch_id)
+                    .distinct())
+    manager_rows = db.session.scalars(managers_stmt)
+    for manager in manager_rows:
+        add_person(manager.id, manager.full_name, manager.role)
+
+    supervisor_stmt = ( select(Users)
+                        .join(Crews, Crews.supervisor_id == Users.id)
+                        .join(Field_blocks, Field_blocks.id == Crews.field_id)
+                        .where(Field_blocks.ranch_id == ranch_id)
+                        .distinct())
+    supervisor_rows = db.session.scalars(supervisor_stmt)
+    for supervisor in supervisor_rows:
+        add_person(supervisor.id, supervisor.full_name, supervisor.role)
+
+    worker_stmt = ( select(Workers)
+                    .join(Crew_members, Crew_members.worker_id == Workers.id)
+                    .join(Crews, Crews.id == Crew_members.crew_id)
+                    .join(Field_blocks, Field_blocks.id == Crews.field_id)
+                    .where(Field_blocks.ranch_id == ranch_id)
+                    .distinct())
+    worker_rows = db.session.scalars(worker_stmt)
+    for worker in worker_rows:
+        add_person(worker.id, worker.full_name, 'Worker')
+
+    return jsonify(staff), 200
+
 def main():
     with app.app_context():
         db.create_all()
