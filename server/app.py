@@ -154,6 +154,33 @@ def get_ranch(user_id):
         'location': ranch.location , 
         'total_acreage': ranch.total_acreage}), 200
 
+@app.route('/planted-info/<int:field_id>', method=['GET'])
+def get_planted_info(field_id):
+    
+    field = db.session.get(Field_blocks, field_id)
+    
+    if field is None:
+        return {'error': 'field not found'}, 404
+    
+    stmt = (select(Field_plantings, Almonds)
+            .join(Almonds, Almonds.id == Field_plantings.almond_id)
+            .where(Field_plantings.field_id == field_id))
+    
+    rows = db.session.execute(stmt)
+    
+    result = []
+    
+    for planting, almond in rows:
+        result.append({
+            'id': planting.id,
+            'row_percentage': planting.row_percentage,
+            'planting_year': planting.planting_year,  
+            'almond_name': almond.variety_name,
+            'est_yield_per': almond.est_yield_lbs_per_acre,
+            'est_profit_per': almond.est_profit_per_lb,
+        })
+    
+    return jsonify(result), 200
 
 def main():
     with app.app_context():
