@@ -1,6 +1,6 @@
 from flask import Flask, jsonify, request, render_template
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import select, func
+from sqlalchemy import select, func, text, table, column
 from sqlalchemy.exc import SQLAlchemyError
 from flask_admin import Admin
 from flask_admin.contrib.sqla import ModelView
@@ -72,6 +72,7 @@ class Products(db.Model):
 
 class Workers(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    ranch_id = db.Column(db.Integer, db.ForeignKey('ranches.id'), nullable=False)
     full_name = db.Column(db.String, nullable=False)
     hourly_rate = db.Column(db.Float, nullable=False)
     able_to_spray = db.Column(db.Boolean, default=False)
@@ -98,36 +99,103 @@ class Chem_applications(db.Model):
     reentry_interval = db.Column(db.Integer, nullable=False, default=0)
     amount_applied = db.Column(db.Float)
 
+
+def ensure_views():
+    """Create or refresh Checkpoint 2 SQLite views used by the API."""
+    db.session.execute(text("DROP VIEW IF EXISTS all_workers"))
+    all_workers_stmt = text("""
+        CREATE VIEW all_workers AS
+        SELECT r.id AS ranch_id, u.id AS id, u.full_name, u.role
+        FROM users u
+        JOIN ranches r ON u.id = r.owner_id
+
+        UNION
+
+        SELECT fb.ranch_id, u.id AS id, u.full_name, u.role
+        FROM users u
+        JOIN field_blocks fb ON u.id = fb.managers_id
+
+        UNION
+
+        SELECT fb.ranch_id, u.id AS id, u.full_name, u.role
+        FROM users u
+        JOIN crews c ON u.id = c.supervisor_id
+        JOIN field_blocks fb ON c.field_id = fb.id
+
+        UNION
+
+        SELECT fb.ranch_id, w.id AS id, w.full_name, 'Worker' AS role
+        FROM workers w
+        JOIN crew_members cm ON w.id = cm.worker_id
+        JOIN crews c ON c.id = cm.crew_id
+        JOIN field_blocks fb ON c.field_id = fb.id
+    """)
+    db.session.execute(all_workers_stmt)
+
+    db.session.execute(text("DROP VIEW IF EXISTS crew_size"))
+    crew_size_stmt = text("""
+        CREATE VIEW crew_size AS
+        SELECT cr.field_id, cr.id AS crew_id, COUNT(cm.worker_id) AS worker_count
+        FROM crews cr
+        JOIN crew_members cm ON cr.id = cm.crew_id
+        GROUP BY cr.field_id, cr.id
+    """)
+    db.session.execute(crew_size_stmt)
+    db.session.commit()
+
+
+with app.app_context():
+    ensure_views()
+
+all_workers_view = table(
+    'all_workers',
+    column('ranch_id'),
+    column('id'),
+    column('full_name'),
+    column('role'),
+)
+
+crew_size_view = table(
+    'crew_size',
+    column('field_id'),
+    column('crew_id'),
+    column('worker_count'),
+)
+
 @app.route('/')
 def index():
     return "Hello Cultibase world!"
 
 @app.route('/auth', methods=['POST'])
 def authenticate():
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {'error': 'JSON body is required'}, 400
     print("Raw data:", data)
 
-    email_input = data["email"]
-    password_input = data["password"]
+    email_input = data.get("email")
+    password_input = data.get("password")
+    if not email_input or not password_input:
+        return {'error': 'email and password are required'}, 400
 
     user = Users.query.filter_by(email=email_input).first()
     
     if user is None:
         print('DNE')
-        return {'error': 'user email not found'}
+        return {'error': 'user email not found'}, 404
     else:
         print('User exists')
 
     if password_input != user.password:
         print('Password Does Not match.')
+        return {'error': 'Invalid password'}, 401
     return {'role': user.role, 'id': user.id , 'full_name': user.full_name}, 200
 
 @app.route('/ranch/<int:user_id>', methods=['GET'])
 def get_ranch(user_id):
-    stmt = (
-        select(Ranches)
-        .join(Users, Users.id == Ranches.owner_id)
-        .where(Users.id == user_id)
+    stmt = (select(Ranches)
+            .join(Users, Users.id == Ranches.owner_id)
+            .where(Users.id == user_id)
     )
 
     user = db.session.get(Users, user_id)
@@ -188,15 +256,15 @@ def get_ranch_summary(ranch_id):
 
     ranch = db.session.get(Ranches, ranch_id)
     if ranch is None:
-        return None, ({'error': 'Ranch not found'}, 404)
+        return {'error': 'Ranch not found'}, 404
 
     
     field_stmt = (select(Field_blocks.id, Field_blocks.acreage, Field_blocks.managers_id, Users.full_name.label('manager'), func.count(Crews.id).label('crew_count'),)
-            .join(Users, Users.id == Field_blocks.managers_id)
-            .outerjoin(Crews, Crews.field_id == Field_blocks.id)
-            .where(Field_blocks.ranch_id == ranch_id)
-            .group_by(Field_blocks.id, Field_blocks.acreage, Field_blocks.managers_id, Users.full_name)
-            .order_by(Field_blocks.id))
+                .join(Users, Users.id == Field_blocks.managers_id)
+                .outerjoin(Crews, Crews.field_id == Field_blocks.id)
+                .where(Field_blocks.ranch_id == ranch_id)
+                .group_by(Field_blocks.id, Field_blocks.acreage, Field_blocks.managers_id, Users.full_name)
+                .order_by(Field_blocks.id))
     rows = db.session.execute(field_stmt)
     fields = []
 
@@ -233,6 +301,12 @@ def get_ranch_summary(ranch_id):
                 .where(Field_blocks.ranch_id == ranch_id))
     crew_count = db.session.scalar(crew_stmt)
 
+    avg_crew_stmt = (select(func.avg(crew_size_view.c.worker_count))
+                    .join(Field_blocks, Field_blocks.id == crew_size_view.c.field_id)
+                    .where(Field_blocks.ranch_id == ranch_id)
+    )   
+    avg_crew_size = db.session.scalar(avg_crew_stmt)
+
     almond_stmt = (select(func.count(Almonds.id)))
     almond_count = db.session.scalar(almond_stmt)
 
@@ -245,6 +319,7 @@ def get_ranch_summary(ranch_id):
             'inventory_count': inventory_count,
             'worker_count': worker_count,
             'crew_count': crew_count,
+            'avg_crew_size': round(float(avg_crew_size), 2) if avg_crew_size is not None else 0.0,
             'almond_variety_count': almond_count,
             'field_blocks': fields,
         }), 200
@@ -253,59 +328,27 @@ def get_ranch_summary(ranch_id):
 def get_ranch_staff(ranch_id):
     ranch = db.session.get(Ranches, ranch_id)
     if ranch is None:
-        return None, ({'error': 'Ranch not found'}, 404)
+        return {'error': 'Ranch not found'}, 404
 
-    staff = []
-    seen = set()
-
-    def add_person(id, name, role):
-        key = (role, id)
-        if key not in seen:
-            seen.add(key)
-            staff.append({
-                'id': id,
-                'full_name': name,
-                'role': role,
-            })
-
-    owner = db.session.get(Users, ranch.owner_id)
-    if owner is not None:
-        add_person(owner.id, owner.full_name, owner.role)
-
-    managers_stmt = (select(Users)
-                    .join(Field_blocks, Field_blocks.managers_id == Users.id)
-                    .where(Field_blocks.ranch_id == ranch_id)
-                    .distinct())
-    manager_rows = db.session.scalars(managers_stmt)
-    for manager in manager_rows:
-        add_person(manager.id, manager.full_name, manager.role)
-
-    supervisor_stmt = ( select(Users)
-                        .join(Crews, Crews.supervisor_id == Users.id)
-                        .join(Field_blocks, Field_blocks.id == Crews.field_id)
-                        .where(Field_blocks.ranch_id == ranch_id)
-                        .distinct())
-    supervisor_rows = db.session.scalars(supervisor_stmt)
-    for supervisor in supervisor_rows:
-        add_person(supervisor.id, supervisor.full_name, supervisor.role)
-
-    worker_stmt = ( select(Workers)
-                    .join(Crew_members, Crew_members.worker_id == Workers.id)
-                    .join(Crews, Crews.id == Crew_members.crew_id)
-                    .join(Field_blocks, Field_blocks.id == Crews.field_id)
-                    .where(Field_blocks.ranch_id == ranch_id)
-                    .distinct())
-    worker_rows = db.session.scalars(worker_stmt)
-    for worker in worker_rows:
-        add_person(worker.id, worker.full_name, 'Worker')
-
+    stmt = (select(all_workers_view.c.id, all_workers_view.c.full_name, all_workers_view.c.role)
+            .where(all_workers_view.c.ranch_id == ranch_id)
+    )
+    rows = db.session.execute(stmt)
+    staff = [
+        {
+            'id': row.id,
+            'full_name': row.full_name,
+            'role': row.role,
+        }
+        for row in rows
+    ]
     return jsonify(staff), 200
 
 @app.route('/crews/<int:ranch_id>', methods=['GET'])
 def get_crews(ranch_id):
     ranch = db.session.get(Ranches, ranch_id)
     if ranch is None:
-        return None, ({'error': 'Ranch not found'}, 404)
+        return {'error': 'Ranch not found'}, 404
 
     stmt = (select(Crews, Users)
             .join(Field_blocks, Field_blocks.id == Crews.field_id)
@@ -355,7 +398,7 @@ def get_crews(ranch_id):
 def get_inventory(ranch_id):
     ranch = db.session.get(Ranches, ranch_id)
     if ranch is None:
-        return None, ({'error': 'Ranch not found'}, 404)
+        return {'error': 'Ranch not found'}, 404
 
     stmt = ( select(Inventories, Products)
             .join(Products, Products.id == Inventories.product_id)
@@ -431,7 +474,7 @@ def get_almonds():
 def get_workers(ranch_id):
     ranch = db.session.get(Ranches, ranch_id)
     if ranch is None:
-        return None, ({'error': 'Ranch not found'}, 404)
+        return {'error': 'Ranch not found'}, 404
     
     stmt = (select(Workers)
             .join(Crew_members, Crew_members.worker_id == Workers.id)
@@ -457,7 +500,7 @@ def get_workers(ranch_id):
 def get_profit_ranking(ranch_id):
     ranch = db.session.get(Ranches, ranch_id)
     if ranch is None:
-        return None, ({'error': 'Ranch not found'}, 404)
+        return {'error': 'Ranch not found'}, 404
 
     profit_expr = func.sum(Almonds.est_yield_lbs_per_acre * Almonds.est_profit_per_lb * Field_blocks.acreage * (Field_plantings.row_percentage / 100.0))
 
@@ -482,7 +525,7 @@ def get_profit_ranking(ranch_id):
 def get_application_costs(ranch_id):
     ranch = db.session.get(Ranches, ranch_id)
     if ranch is None:
-        return None, ({'error': 'Ranch not found'}, 404)
+        return {'error': 'Ranch not found'}, 404
 
     cost_expr = func.sum(Products.unit_cost * Chem_applications.amount_applied)
     stmt = (select(Products.category, cost_expr.label('application_cost'))
@@ -506,7 +549,7 @@ def get_application_costs(ranch_id):
 def get_applications(ranch_id):
     ranch = db.session.get(Ranches, ranch_id)
     if ranch is None:
-        return None, ({'error': 'Ranch not found'}, 404)
+        return {'error': 'Ranch not found'}, 404
 
     stmt = ( select(Chem_applications, Products, Workers, Crews)
             .join(Inventories, Inventories.id == Chem_applications.inventory_id)
@@ -544,7 +587,9 @@ def add_worker(ranch_id):
     if ranch is None:
         return {'error': 'Ranch not found'}, 404
 
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {'error': 'JSON body is required'}, 400
 
     full_name = data.get('full_name')
     if not isinstance(full_name, str) or not full_name.strip():
@@ -591,7 +636,9 @@ def update_worker(worker_id):
     if worker is None:
         return {'error': 'Worker not found'}, 404
 
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {'error': 'JSON body is required'}, 400
 
     updated = False
 
@@ -667,7 +714,9 @@ def add_field(ranch_id):
     if ranch is None:
         return {'error': 'Ranch not found'}, 404
 
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {'error': 'JSON body is required'}, 400
 
     if 'acreage' not in data or data['acreage'] is None:
         return {'error': 'acreage is required'}, 400
@@ -734,7 +783,9 @@ def update_field(field_id):
     if field is None:
         return {'error': 'Field not found'}, 404
 
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {'error': 'JSON body is required'}, 400
 
     updated = False
 
@@ -845,7 +896,9 @@ def add_field_planting(field_id):
     if field is None:
         return {'error': 'Field not found'}, 404
 
-    data = request.get_json()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {'error': 'JSON body is required'}, 400
 
     if 'almond_id' not in data or data['almond_id'] is None:
         return {'error': 'almond_id is required'}, 400
