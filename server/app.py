@@ -394,9 +394,150 @@ def get_inventory(ranch_id):
         })
     return jsonify(result), 200
 
+@app.route('/products', methods=['GET'])
+def get_products():
+    stmt = select(Products).order_by(Products.id)
+    products = db.session.scalars(stmt)
+
+    result = []
+
+    for product in products:
+        result.append({
+            'id': product.id,
+            'product_name': product.product_name,
+            'unit_of_measure': product.unit_of_measure,
+            'unit_cost': float(product.unit_cost),
+            'category': product.category,
+        })     
+    
+    return jsonify(result), 200
+
+@app.route('/almonds', methods=['GET'])
+def get_almonds():
+    stmt = select(Almonds).order_by(Almonds.id)
+    almonds = db.session.scalars(stmt)
+    result = []
+    for almond in almonds:
+        result.append({
+            'id': almond.id,
+            'variety_name': almond.variety_name,
+            'est_yield_lbs_per_acre': float(almond.est_yield_lbs_per_acre),
+            'est_profit_per_lb': float(almond.est_profit_per_lb),
+        })
+    return jsonify(result), 200
+
+@app.route('/workers/<int:ranch_id>', methods=['GET'])
+def get_workers(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return None, ({'error': 'Ranch not found'}, 404)
+    
+    stmt = (select(Workers)
+            .join(Crew_members, Crew_members.worker_id == Workers.id)
+            .join(Crews, Crews.id == Crew_members.crew_id)
+            .join(Field_blocks, Field_blocks.id == Crews.field_id)
+            .where(Field_blocks.ranch_id == ranch_id)
+            .distinct()
+            .order_by(Workers.id)
+    )
+
+    workers = db.session.scalars(stmt)
+    result = []
+    for worker in workers:
+        result.append({
+            'id': worker.id,
+            'full_name': worker.full_name,
+            'hourly_rate': worker.hourly_rate,
+            'able_to_spray': worker.able_to_spray,
+        })
+    return jsonify(result), 200
+
+@app.route('/profit-ranking/<int:ranch_id>', methods=['GET'])
+def get_profit_ranking(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return None, ({'error': 'Ranch not found'}, 404)
+
+    profit_expr = func.sum(Almonds.est_yield_lbs_per_acre * Almonds.est_profit_per_lb * Field_blocks.acreage * (Field_plantings.row_percentage / 100.0))
+
+    stmt = (select(Field_blocks.id.label('field_block_id'), profit_expr.label('projected_profit'), func.dense_rank().over(order_by=profit_expr.desc()).label('profit_rank'),)
+            .join(Field_plantings, Field_plantings.field_id == Field_blocks.id)
+            .join(Almonds, Almonds.id == Field_plantings.almond_id)
+            .where(Field_blocks.ranch_id == ranch_id)
+            .group_by(Field_blocks.id)
+            .order_by(profit_expr.desc())
+    )
+    rows = db.session.execute(stmt)
+    result = []
+    for r in rows:
+        result.append({
+            'field_block_id': r.field_block_id,
+            'projected_profit': round(float(r.projected_profit), 2),
+            'profit_rank': r.profit_rank,
+        })
+    return jsonify(result)
+
+@app.route('/application-costs/<int:ranch_id>', methods=['GET'])
+def get_application_costs(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return None, ({'error': 'Ranch not found'}, 404)
+
+    cost_expr = func.sum(Products.unit_cost * Chem_applications.amount_applied)
+    stmt = (select(Products.category, cost_expr.label('application_cost'))
+            .join(Inventories, Inventories.product_id == Products.id)
+            .join(Chem_applications, Chem_applications.inventory_id == Inventories.id)
+            .where(Inventories.ranch_id == ranch_id)
+            .group_by(Products.category)
+            .order_by(cost_expr.desc()))
+    
+    rows = db.session.execute(stmt)
+    result = []
+
+    for r in rows:
+        result.append({
+            'category': r.category,
+            'application_cost': round(float(r.application_cost), 2)
+        })
+    return jsonify(result), 200
+
+@app.route('/applications/<int:ranch_id>', methods=['GET'])
+def get_applications(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return None, ({'error': 'Ranch not found'}, 404)
+
+    stmt = ( select(Chem_applications, Products, Workers, Crews)
+            .join(Inventories, Inventories.id == Chem_applications.inventory_id)
+            .join(Products, Products.id == Inventories.product_id)
+            .join(Crew_members, Crew_members.id == Chem_applications.crew_member_id)
+            .join(Workers, Workers.id == Crew_members.worker_id)
+            .join(Crews, Crews.id == Crew_members.crew_id)
+            .where(Inventories.ranch_id == ranch_id)
+            .order_by(Crews.work_date.desc(), Chem_applications.id.desc()))
+    rows = db.session.execute(stmt)
+
+    result = []
+
+    for chem_app, product, worker, crew in rows:
+        result.append({
+            'id': chem_app.id,
+            'product': product.product_name,
+            'category': product.category,
+            'unit': product.unit_of_measure,
+            'applicant': worker.full_name,
+            'field_id': crew.field_id,
+            'amount': chem_app.amount_applied,
+            'date': crew.work_date,
+            'spray_start': chem_app.spray_start,
+            'spray_end': chem_app.spray_end,
+            'reentry_interval': chem_app.reentry_interval,
+            'reentry_hrs': round(chem_app.reentry_interval / 3600, 2),
+        })
+
+
 def main():
     with app.app_context():
         db.create_all()
 if __name__ == "__main__":
     app.run(debug=True)
-    
