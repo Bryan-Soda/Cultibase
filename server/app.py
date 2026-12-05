@@ -838,6 +838,200 @@ def delete_field(field_id):
 
     return jsonify({'message': 'Field deleted', 'id': field_id}), 200
 
+# Field Plantings
+@app.route('/field-plantings/<int:field_id>', methods=['POST'])
+def add_field_planting(field_id):
+    field = db.session.get(Field_blocks, field_id)
+    if field is None:
+        return {'error': 'Field not found'}, 404
+
+    data = request.get_json()
+
+    if 'almond_id' not in data or data['almond_id'] is None:
+        return {'error': 'almond_id is required'}, 400
+    raw_almond_id = data['almond_id']
+    if isinstance(raw_almond_id, bool) or (isinstance(raw_almond_id, float) and not raw_almond_id.is_integer()):
+        return {'error': 'almond_id must be an integer'}, 400
+    try:
+        almond_id = int(raw_almond_id)
+    except (TypeError, ValueError):
+        return {'error': 'almond_id must be an integer'}, 400
+
+    almond = db.session.get(Almonds, almond_id)
+    if almond is None:
+        return {'error': 'Almond variety not found'}, 404
+
+    if 'planting_year' not in data or data['planting_year'] is None:
+        return {'error': 'planting_year is required'}, 400
+    raw_year = data['planting_year']
+    if isinstance(raw_year, bool) or not isinstance(raw_year, (str, int)):
+        return {'error': 'planting_year must be a non-empty string or integer'}, 400
+    planting_year = str(raw_year).strip()
+    if not planting_year:
+        return {'error': 'planting_year must be a non-empty string'}, 400
+
+    if 'row_percentage' not in data or data['row_percentage'] is None:
+        return {'error': 'row_percentage is required'}, 400
+    raw_pct = data['row_percentage']
+    if isinstance(raw_pct, bool) or (isinstance(raw_pct, float) and not raw_pct.is_integer()):
+        return {'error': 'row_percentage must be an integer'}, 400
+    try:
+        row_percentage = int(raw_pct)
+    except (TypeError, ValueError):
+        return {'error': 'row_percentage must be an integer'}, 400
+    if row_percentage < 1 or row_percentage > 100:
+        return {'error': 'row_percentage must be between 1 and 100'}, 400
+
+    existing = db.session.scalars(select(Field_plantings).where(Field_plantings.field_id == field_id)).all()
+    total_pct = 0
+    for p in existing:
+        if p.row_percentage is not None:
+            total_pct += p.row_percentage
+    if total_pct + row_percentage > 100:
+        return {'error': f'Total row_percentage for field cannot exceed 100 (currently {total_pct})'}, 400
+
+    planting = Field_plantings(
+        almond_id=almond_id,
+        field_id=field_id,
+        planting_year=planting_year,
+        row_percentage=row_percentage,
+    )
+    try:
+        db.session.add(planting)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to add field planting'}, 500
+
+    return jsonify({
+        'id': planting.id,
+        'field_id': planting.field_id,
+        'almond_id': planting.almond_id,
+        'row_percentage': planting.row_percentage,
+        'planting_year': planting.planting_year,
+        'almond_name': almond.variety_name,
+        'est_yield_per': float(almond.est_yield_lbs_per_acre),
+        'est_profit_per': float(almond.est_profit_per_lb),
+    }), 201
+
+
+@app.route('/field-plantings/<int:planting_id>', methods=['PUT', 'PATCH'])
+def update_field_planting(planting_id):
+    planting = db.session.get(Field_plantings, planting_id)
+    if planting is None:
+        return {'error': 'Field planting not found'}, 404
+
+    current_field = db.session.get(Field_blocks, planting.field_id)
+    if current_field is None:
+        return {'error': 'Field not found'}, 404
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {'error': 'JSON body is required'}, 400
+
+    updated = False
+    target_field_id = planting.field_id
+    new_almond_id = planting.almond_id
+    new_year = planting.planting_year
+    new_pct = planting.row_percentage
+
+    if 'field_id' in data:
+        raw_field_id = data['field_id']
+        if raw_field_id is None or isinstance(raw_field_id, bool) or (isinstance(raw_field_id, float) and not raw_field_id.is_integer()):
+            return {'error': 'field_id must be an integer'}, 400
+        try:
+            target_field_id = int(raw_field_id)
+        except (TypeError, ValueError):
+            return {'error': 'field_id must be an integer'}, 400
+        target_field = db.session.get(Field_blocks, target_field_id)
+        if target_field is None:
+            return {'error': 'Field not found'}, 404
+        if target_field.ranch_id != current_field.ranch_id:
+            return {'error': 'Field does not belong to this ranch'}, 400
+        updated = True
+
+    if 'almond_id' in data:
+        raw_almond_id = data['almond_id']
+        if raw_almond_id is None or isinstance(raw_almond_id, bool) or (isinstance(raw_almond_id, float) and not raw_almond_id.is_integer()):
+            return {'error': 'almond_id must be an integer'}, 400
+        try:
+            new_almond_id = int(raw_almond_id)
+        except (TypeError, ValueError):
+            return {'error': 'almond_id must be an integer'}, 400
+        if db.session.get(Almonds, new_almond_id) is None:
+            return {'error': 'Almond variety not found'}, 404
+        updated = True
+
+    if 'planting_year' in data:
+        raw_year = data['planting_year']
+        if raw_year is None or isinstance(raw_year, bool) or not isinstance(raw_year, (str, int)):
+            return {'error': 'planting_year must be a non-empty string or integer'}, 400
+        new_year = str(raw_year).strip()
+        if not new_year:
+            return {'error': 'planting_year must be a non-empty string'}, 400
+        updated = True
+
+    if 'row_percentage' in data:
+        raw_pct = data['row_percentage']
+        if raw_pct is None or isinstance(raw_pct, bool) or (isinstance(raw_pct, float) and not raw_pct.is_integer()):
+            return {'error': 'row_percentage must be an integer'}, 400
+        try:
+            new_pct = int(raw_pct)
+        except (TypeError, ValueError):
+            return {'error': 'row_percentage must be an integer'}, 400
+        if new_pct < 1 or new_pct > 100:
+            return {'error': 'row_percentage must be between 1 and 100'}, 400
+        updated = True
+
+    if not updated:
+        return {'error': 'No valid fields provided to update'}, 400
+
+    if new_pct is not None:
+        existing = db.session.scalars(select(Field_plantings).where(Field_plantings.field_id == target_field_id,Field_plantings.id != planting.id,)).all()
+        total_other = 0
+        for p in existing:
+            if p.row_percentage is not None:
+                total_other += p.row_percentage
+        if total_other + new_pct > 100:
+            return {'error': f'Total row_percentage for field cannot exceed 100 (other plantings use {total_other})'}, 400
+
+    try:
+        planting.field_id = target_field_id
+        planting.almond_id = new_almond_id
+        planting.planting_year = new_year
+        planting.row_percentage = new_pct
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to update field planting'}, 500
+
+    almond = db.session.get(Almonds, planting.almond_id)
+    return jsonify({
+        'id': planting.id,
+        'field_id': planting.field_id,
+        'almond_id': planting.almond_id,
+        'row_percentage': planting.row_percentage,
+        'planting_year': planting.planting_year,
+        'almond_name': almond.variety_name if almond is not None else None,
+        'est_yield_per': float(almond.est_yield_lbs_per_acre) if almond is not None else None,
+        'est_profit_per': float(almond.est_profit_per_lb) if almond is not None else None,
+    }), 200
+
+
+@app.route('/field-plantings/<int:planting_id>', methods=['DELETE'])
+def delete_field_planting(planting_id):
+    planting = db.session.get(Field_plantings, planting_id)
+    if planting is None:
+        return {'error': 'Field planting not found'}, 404
+
+    try:
+        db.session.delete(planting)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to delete field planting'}, 500
+
+    return jsonify({'message': 'Field planting deleted', 'id': planting_id}), 200
 
 
 def main():
