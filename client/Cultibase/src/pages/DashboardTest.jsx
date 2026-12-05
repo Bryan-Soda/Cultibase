@@ -1,7 +1,22 @@
-import React from 'react';
-import { Box, Typography, Divider } from '@mui/material';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
-  Landscape, Agriculture, Inventory2, Groups, LocalFlorist,
+  Box,
+  Typography,
+  Divider,
+  Alert,
+  CircularProgress,
+  Button,
+  TextField,
+  Snackbar,
+} from '@mui/material';
+import {
+  Landscape,
+  Agriculture,
+  Inventory2,
+  Groups,
+  LocalFlorist,
+  Refresh,
 } from '@mui/icons-material';
 
 // ── Components ──
@@ -15,73 +30,481 @@ import AlmondVarietiesTable from '../components/AlmondVarietiesTable';
 import CrewsTable from '../components/CrewsTable';
 import RecentApplicationsTable from '../components/RecentApplicationsTable';
 
-// ── Mock data (no backend calls) ──
+// ── API ──
 import {
-  ranchInfo, fieldBlocks, inventoryItems, workers,
-  almondVarieties, fieldProfitRanking, crews, recentApplications,
-} from '../data/mockData';
+  getOwnerRanch,
+  getRanchSummary,
+  getRanchStaff,
+  getInventory,
+  getWorkers,
+  getCrews,
+  getProducts,
+  getAlmonds,
+  getProfitRanking,
+  getApplications,
+  getFieldPlantings,
+  addWorker,
+  updateWorker,
+  deleteWorker,
+  addField,
+  updateField,
+  deleteField,
+  addFieldPlanting,
+  updateFieldPlanting,
+  deleteFieldPlanting,
+  addCrew,
+  updateCrew,
+  deleteCrew,
+  addInventoryItem,
+  updateInventoryItem,
+  deleteInventoryItem,
+} from '../api/ranchApi';
+
+const DEFAULT_OWNER_ID = '3';
+
+const getInitialOwnerId = () => {
+  const storedRole = localStorage.getItem('role');
+  const storedId = localStorage.getItem('userId');
+  if (storedRole === 'Owner' && storedId && Number.isInteger(Number(storedId))) {
+    return String(storedId);
+  }
+  return DEFAULT_OWNER_ID;
+};
 
 const DashboardTest = () => {
+  const navigate = useNavigate();
+
+  const [ownerUserId, setOwnerUserId] = useState(getInitialOwnerId);
+  const [ownerInput, setOwnerInput] = useState(getInitialOwnerId);
+
+  const [ranchInfo, setRanchInfo] = useState(null);
+  const [fieldBlocks, setFieldBlocks] = useState([]);
+  const [inventoryItems, setInventoryItems] = useState([]);
+  const [workers, setWorkers] = useState([]);
+  const [crews, setCrews] = useState([]);
+  const [staff, setStaff] = useState([]);
+  const [almondVarieties, setAlmondVarieties] = useState([]);
+  const [products, setProducts] = useState([]);
+  const [fieldProfitRanking, setFieldProfitRanking] = useState([]);
+  const [recentApplications, setRecentApplications] = useState([]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [toast, setToast] = useState({ open: false, message: '', severity: 'success' });
+
+  const showToast = (message, severity = 'success') => {
+    setToast({ open: true, message, severity });
+  };
+
+  const refreshRanchCollections = useCallback(async (ranchId) => {
+    const [
+      summaryData,
+      inventoryData,
+      workersData,
+      crewsData,
+      staffData,
+      rankingData,
+      applicationsData,
+      productsData,
+      almondsData,
+    ] = await Promise.all([
+      getRanchSummary(ranchId),
+      getInventory(ranchId),
+      getWorkers(ranchId),
+      getCrews(ranchId),
+      getRanchStaff(ranchId),
+      getProfitRanking(ranchId),
+      getApplications(ranchId),
+      getProducts(),
+      getAlmonds(),
+    ]);
+
+    setRanchInfo((prev) => ({
+      ...(prev || {}),
+      ranch_id: summaryData.ranch_id,
+      ranch_name: summaryData.ranch_name,
+      location: summaryData.location,
+      total_acreage: summaryData.total_acreage,
+    }));
+    setFieldBlocks(summaryData.field_blocks || []);
+    setInventoryItems(inventoryData || []);
+    setWorkers(workersData || []);
+    setCrews(crewsData || []);
+    setStaff(staffData || []);
+    setFieldProfitRanking(rankingData || []);
+    setRecentApplications(applicationsData || []);
+    setProducts(productsData || []);
+    setAlmondVarieties(almondsData || []);
+  }, []);
+
+  const loadDashboard = useCallback(async (targetOwnerId) => {
+    setLoading(true);
+    setError('');
+    try {
+      const ranch = await getOwnerRanch(targetOwnerId);
+      setRanchInfo(ranch);
+      await refreshRanchCollections(ranch.ranch_id);
+    } catch (err) {
+      setError(err.message || 'Failed to load ranch dashboard.');
+    } finally {
+      setLoading(false);
+    }
+  }, [refreshRanchCollections]);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    const init = async () => {
+      try {
+        const ranch = await getOwnerRanch(ownerUserId);
+        if (cancelled) return;
+        setRanchInfo(ranch);
+        await refreshRanchCollections(ranch.ranch_id);
+        if (!cancelled) setError('');
+      } catch (err) {
+        if (!cancelled) {
+          setError(err.message || 'Failed to load ranch dashboard.');
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    init();
+    return () => {
+      cancelled = true;
+    };
+  }, [ownerUserId, refreshRanchCollections]);
+
+  const handleOwnerSwitch = (e) => {
+    e.preventDefault();
+    const parsed = Number(ownerInput);
+    if (!Number.isInteger(parsed) || parsed <= 0) {
+      setError('Owner User ID must be a positive integer.');
+      return;
+    }
+    setLoading(true);
+    setError('');
+    setOwnerUserId(String(parsed));
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('userId');
+    localStorage.removeItem('role');
+    localStorage.removeItem('fullName');
+    navigate('/');
+  };
+
+  const ranchId = ranchInfo?.ranch_id;
+
+  const ownerDisplayName = useMemo(() => {
+    const staffOwner = staff.find((s) => s.role === 'Owner');
+    if (staffOwner?.full_name) return staffOwner.full_name;
+    if (localStorage.getItem('role') === 'Owner' && localStorage.getItem('fullName')) {
+      return localStorage.getItem('fullName');
+    }
+    return `Owner #${ownerUserId}`;
+  }, [staff, ownerUserId]);
+
+  const managers = useMemo(
+    () => staff.filter((s) => s.role === 'Manager'),
+    [staff],
+  );
+
+  const supervisors = useMemo(
+    () => staff.filter((s) => s.role === 'Supervisor'),
+    [staff],
+  );
+
+  // ── Mutation handlers ──
+
+  const handleAddWorker = async (payload) => {
+    await addWorker(ranchId, payload);
+    await refreshRanchCollections(ranchId);
+    showToast('Worker added.');
+  };
+
+  const handleUpdateWorker = async (workerId, payload) => {
+    await updateWorker(workerId, payload);
+    await refreshRanchCollections(ranchId);
+    showToast('Worker updated.');
+  };
+
+  const handleDeleteWorker = async (workerId) => {
+    await deleteWorker(workerId);
+    await refreshRanchCollections(ranchId);
+    showToast('Worker deleted.');
+  };
+
+  const handleAddField = async (payload) => {
+    await addField(ranchId, payload);
+    await refreshRanchCollections(ranchId);
+    showToast('Field block added.');
+  };
+
+  const handleUpdateField = async (fieldId, payload) => {
+    await updateField(fieldId, payload);
+    await refreshRanchCollections(ranchId);
+    showToast('Field block updated.');
+  };
+
+  const handleDeleteField = async (fieldId) => {
+    await deleteField(fieldId);
+    await refreshRanchCollections(ranchId);
+    showToast('Field block deleted.');
+  };
+
+  const handleAddPlanting = async (fieldId, payload) => {
+    await addFieldPlanting(fieldId, payload);
+    await refreshRanchCollections(ranchId);
+    showToast('Field planting added.');
+  };
+
+  const handleUpdatePlanting = async (plantingId, payload) => {
+    await updateFieldPlanting(plantingId, payload);
+    await refreshRanchCollections(ranchId);
+    showToast('Field planting updated.');
+  };
+
+  const handleDeletePlanting = async (plantingId) => {
+    await deleteFieldPlanting(plantingId);
+    await refreshRanchCollections(ranchId);
+    showToast('Field planting deleted.');
+  };
+
+  const handleAddCrew = async (payload) => {
+    await addCrew(ranchId, payload);
+    await refreshRanchCollections(ranchId);
+    showToast('Crew added.');
+  };
+
+  const handleUpdateCrew = async (crewId, payload) => {
+    await updateCrew(crewId, payload);
+    await refreshRanchCollections(ranchId);
+    showToast('Crew updated.');
+  };
+
+  const handleDeleteCrew = async (crewId) => {
+    await deleteCrew(crewId);
+    await refreshRanchCollections(ranchId);
+    showToast('Crew deleted.');
+  };
+
+  const handleAddInventory = async (payload) => {
+    await addInventoryItem(ranchId, payload);
+    await refreshRanchCollections(ranchId);
+    showToast('Inventory item added.');
+  };
+
+  const handleUpdateInventory = async (inventoryId, payload) => {
+    await updateInventoryItem(inventoryId, payload);
+    await refreshRanchCollections(ranchId);
+    showToast('Inventory item updated.');
+  };
+
+  const handleDeleteInventory = async (inventoryId) => {
+    await deleteInventoryItem(inventoryId);
+    await refreshRanchCollections(ranchId);
+    showToast('Inventory item deleted.');
+  };
+
   const stats = [
-    { label: 'Total Acreage',    value: ranchInfo.total_acreage, icon: <Landscape />,    color: '#2e7d32' },
-    { label: 'Field Blocks',     value: fieldBlocks.length,      icon: <Agriculture />,  color: '#1565c0' },
-    { label: 'Inventory Items',  value: inventoryItems.length,   icon: <Inventory2 />,   color: '#e65100' },
-    { label: 'Workers',          value: workers.length,           icon: <Groups />,       color: '#6a1b9a' },
-    { label: 'Almond Varieties', value: almondVarieties.length,   icon: <LocalFlorist />, color: '#c62828' },
+    {
+      label: 'Total Acreage',
+      value: ranchInfo?.total_acreage ?? 0,
+      icon: <Landscape />,
+      color: '#2e7d32',
+    },
+    {
+      label: 'Field Blocks',
+      value: fieldBlocks.length,
+      icon: <Agriculture />,
+      color: '#1565c0',
+    },
+    {
+      label: 'Inventory Items',
+      value: inventoryItems.length,
+      icon: <Inventory2 />,
+      color: '#e65100',
+    },
+    {
+      label: 'Workers',
+      value: workers.length,
+      icon: <Groups />,
+      color: '#6a1b9a',
+    },
+    {
+      label: 'Almond Varieties',
+      value: almondVarieties.length,
+      icon: <LocalFlorist />,
+      color: '#c62828',
+    },
   ];
 
   return (
     <Box sx={{ bgcolor: '#f5f5f5', minHeight: '100vh' }}>
       {/* ── Top Nav ── */}
-      <Navbar ranchName={ranchInfo.ranch_name} userName="Bryan Soto" />
+      <Navbar
+        ranchName={ranchInfo?.ranch_name || 'Cultibase'}
+        userName={ownerDisplayName}
+        onLogout={handleLogout}
+      />
 
       {/* ── Main Content ── */}
       <Box sx={{ maxWidth: 1200, mx: 'auto', p: 3, display: 'flex', flexDirection: 'column', gap: 3 }}>
+        {/* Page heading & owner selector */}
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            flexWrap: 'wrap',
+            gap: 2,
+          }}
+        >
+          <Box>
+            <Typography variant="h5" sx={{ fontWeight: 700 }}>
+              Owner Dashboard
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              {ranchInfo
+                ? `${ranchInfo.location} — Live Ranch Management (Ranch #${ranchInfo.ranch_id})`
+                : 'Connecting to ranch API...'}
+            </Typography>
+          </Box>
 
-        {/* Page heading */}
-        <Box>
-          <Typography variant="h5" sx={{ fontWeight: 700 }}>
-            Dashboard
-          </Typography>
-          <Typography variant="body2" color="text.secondary">
-            {ranchInfo.location} — Component preview (mock data)
-          </Typography>
+          <Box
+            component="form"
+            onSubmit={handleOwnerSwitch}
+            sx={{ display: 'flex', alignItems: 'center', gap: 1 }}
+          >
+            <TextField
+              label="Owner ID"
+              type="number"
+              size="small"
+              value={ownerInput}
+              onChange={(e) => setOwnerInput(e.target.value)}
+              inputProps={{ min: 1, step: 1 }}
+              sx={{ width: 110, bgcolor: 'white' }}
+            />
+            <Button type="submit" variant="outlined" size="medium" disabled={loading}>
+              Load Ranch
+            </Button>
+            <Button
+              variant="text"
+              size="medium"
+              startIcon={<Refresh />}
+              onClick={() => loadDashboard(ownerUserId)}
+              disabled={loading}
+            >
+              Refresh
+            </Button>
+          </Box>
         </Box>
 
-        {/* ── Stat cards ── */}
-        <StatsCardRow stats={stats} />
+        {error && (
+          <Alert
+            severity="error"
+            action={
+              <Button color="inherit" size="small" onClick={() => loadDashboard(ownerUserId)}>
+                Retry
+              </Button>
+            }
+          >
+            {error}
+          </Alert>
+        )}
 
-        <Divider />
-
-        {/* ── Two-column section: Inventory + Workers ── */}
-        <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
-          <Box sx={{ flex: '2 1 500px' }}>
-            <InventoryTable items={inventoryItems} />
+        {loading && !ranchInfo ? (
+          <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
+            <CircularProgress />
           </Box>
-          <Box sx={{ flex: '1 1 280px' }}>
-            <WorkersList workers={workers} />
-          </Box>
-        </Box>
+        ) : (
+          <>
+            {/* ── Stat cards ── */}
+            <StatsCardRow stats={stats} />
 
-        {/* ── Two-column section: Field Blocks + Profit Ranking ── */}
-        <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
-          <Box sx={{ flex: '1 1 400px' }}>
-            <FieldBlocksTable blocks={fieldBlocks} />
-          </Box>
-          <Box sx={{ flex: '1 1 400px' }}>
-            <ProfitRankingTable rankings={fieldProfitRanking} />
-          </Box>
-        </Box>
+            <Divider />
 
-        {/* ── Almond Varieties ── */}
-        <AlmondVarietiesTable varieties={almondVarieties} />
+            {/* ── Two-column section: Inventory + Workers ── */}
+            <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+              <Box sx={{ flex: '2 1 500px' }}>
+                <InventoryTable
+                  items={inventoryItems}
+                  products={products}
+                  onAdd={ranchId ? handleAddInventory : undefined}
+                  onUpdate={ranchId ? handleUpdateInventory : undefined}
+                  onDelete={ranchId ? handleDeleteInventory : undefined}
+                />
+              </Box>
+              <Box sx={{ flex: '1 1 280px' }}>
+                <WorkersList
+                  workers={workers}
+                  onAdd={ranchId ? handleAddWorker : undefined}
+                  onUpdate={ranchId ? handleUpdateWorker : undefined}
+                  onDelete={ranchId ? handleDeleteWorker : undefined}
+                />
+              </Box>
+            </Box>
 
-        {/* ── Crews ── */}
-        <CrewsTable crews={crews} />
+            {/* ── Two-column section: Field Blocks + Profit Ranking ── */}
+            <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
+              <Box sx={{ flex: '1 1 400px' }}>
+                <FieldBlocksTable
+                  blocks={fieldBlocks}
+                  managers={managers}
+                  almonds={almondVarieties}
+                  onAdd={ranchId ? handleAddField : undefined}
+                  onUpdate={ranchId ? handleUpdateField : undefined}
+                  onDelete={ranchId ? handleDeleteField : undefined}
+                  onLoadPlantings={getFieldPlantings}
+                  onAddPlanting={ranchId ? handleAddPlanting : undefined}
+                  onUpdatePlanting={ranchId ? handleUpdatePlanting : undefined}
+                  onDeletePlanting={ranchId ? handleDeletePlanting : undefined}
+                />
+              </Box>
+              <Box sx={{ flex: '1 1 400px' }}>
+                <ProfitRankingTable rankings={fieldProfitRanking} />
+              </Box>
+            </Box>
 
-        {/* ── Recent Applications ── */}
-        <RecentApplicationsTable applications={recentApplications} />
+            {/* ── Almond Varieties ── */}
+            <AlmondVarietiesTable varieties={almondVarieties} />
+
+            {/* ── Crews ── */}
+            <CrewsTable
+              crews={crews}
+              fields={fieldBlocks}
+              supervisors={supervisors}
+              workers={workers}
+              onAdd={ranchId ? handleAddCrew : undefined}
+              onUpdate={ranchId ? handleUpdateCrew : undefined}
+              onDelete={ranchId ? handleDeleteCrew : undefined}
+            />
+
+            {/* ── Recent Applications ── */}
+            <RecentApplicationsTable applications={recentApplications} />
+          </>
+        )}
       </Box>
+
+      <Snackbar
+        open={toast.open}
+        autoHideDuration={3000}
+        onClose={() => setToast((prev) => ({ ...prev, open: false }))}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        <Alert
+          onClose={() => setToast((prev) => ({ ...prev, open: false }))}
+          severity={toast.severity}
+          variant="filled"
+          sx={{ width: '100%' }}
+        >
+          {toast.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };
