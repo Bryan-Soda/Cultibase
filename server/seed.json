@@ -689,235 +689,274 @@
       "id": 1,
       "full_name": "Jane Doe",
       "hourly_rate": 20.0,
-      "able_to_spray": true
+      "able_to_spray": true,
+      "ranch_id": 4
     },
     {
       "id": 2,
       "full_name": "James Smith",
       "hourly_rate": 22.0,
-      "able_to_spray": true
+      "able_to_spray": true,
+      "ranch_id": 4
     },
     {
       "id": 3,
       "full_name": "Maria Garcia",
       "hourly_rate": 20.5,
-      "able_to_spray": true
+      "able_to_spray": true,
+      "ranch_id": 1
     },
     {
       "id": 4,
       "full_name": "David Johnson",
       "hourly_rate": 21.0,
-      "able_to_spray": true
+      "able_to_spray": true,
+      "ranch_id": 6
     },
     {
       "id": 5,
       "full_name": "Sarah Williams",
       "hourly_rate": 26.0,
-      "able_to_spray": true
+      "able_to_spray": true,
+      "ranch_id": 6
     },
     {
       "id": 6,
       "full_name": "Michael Brown",
       "hourly_rate": 25.25,
-      "able_to_spray": true
+      "able_to_spray": true,
+      "ranch_id": 2
     },
     {
       "id": 7,
       "full_name": "Emily Davis",
       "hourly_rate": 23.5,
-      "able_to_spray": true
+      "able_to_spray": true,
+      "ranch_id": 2
     },
     {
       "id": 8,
       "full_name": "Robert Chen",
       "hourly_rate": 16.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 9,
       "full_name": "Jessica Taylor",
       "hourly_rate": 16.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 10,
       "full_name": "Carlos Rodriguez",
       "hourly_rate": 16.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 11,
       "full_name": "Amanda White",
       "hourly_rate": 17.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 12,
       "full_name": "Daniel Martinez",
       "hourly_rate": 18.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 13,
       "full_name": "Jennifer Lee",
       "hourly_rate": 18.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 14,
       "full_name": "Christopher Wilson",
       "hourly_rate": 18.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 15,
       "full_name": "Ashley Anderson",
       "hourly_rate": 16.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 16,
       "full_name": "Matthew Thomas",
       "hourly_rate": 16.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 17,
       "full_name": "Stephanie Jackson",
       "hourly_rate": 16.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 18,
       "full_name": "Andrew Harris",
       "hourly_rate": 18.5,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 4
     },
     {
       "id": 19,
       "full_name": "Nicole Martin",
       "hourly_rate": 16.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 4
     },
     {
       "id": 20,
       "full_name": "Joshua Thompson",
       "hourly_rate": 16.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 4
     },
     {
       "id": 21,
       "full_name": "Samantha Moore",
       "hourly_rate": 16.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 1
     },
     {
       "id": 22,
       "full_name": "Brian Clark",
       "hourly_rate": 17.25,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 5
     },
     {
       "id": 23,
       "full_name": "Alexander Chen",
       "hourly_rate": 17.5,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 5
     },
     {
       "id": 24,
       "full_name": "Jessica Taylor",
       "hourly_rate": 18.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 5
     },
     {
       "id": 25,
       "full_name": "Marcus Miller",
       "hourly_rate": 18.5,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 6
     },
     {
       "id": 26,
       "full_name": "Alex Morgan",
       "hourly_rate": 16.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 6
     },
     {
       "id": 27,
       "full_name": "Jordan Rivera",
       "hourly_rate": 16.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 6
     },
     {
       "id": 28,
       "full_name": "Taylor Swift",
       "hourly_rate": 16.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 6
     },
     {
       "id": 29,
       "full_name": "Morgan Freeman",
       "hourly_rate": 17.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 30,
       "full_name": "Chris Evans",
       "hourly_rate": 17.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 31,
       "full_name": "Sam Winchester",
       "hourly_rate": 18.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 32,
       "full_name": "Marcus Vance",
       "hourly_rate": 18.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 33,
       "full_name": "Elena Rostova",
       "hourly_rate": 17.5,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 34,
       "full_name": "David Chen",
       "hourly_rate": 16.5,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 35,
       "full_name": "Sarah Jenkins",
       "hourly_rate": 17.25,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 36,
       "full_name": "Liam O'Connor",
       "hourly_rate": 17.25,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 37,
       "full_name": "Maya Patel",
       "hourly_rate": 16.5,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 38,
       "full_name": "Carlos Gomez",
       "hourly_rate": 16.25,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     },
     {
       "id": 39,
       "full_name": "Rachel Adams",
       "hourly_rate": 20.0,
-      "able_to_spray": false
+      "able_to_spray": false,
+      "ranch_id": 3
     }
   ],
   "inventory": [

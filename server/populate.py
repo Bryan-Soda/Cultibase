@@ -60,6 +60,7 @@ class Products(db.Model):
 
 class Workers(db.Model):
     id = db.Column(db.Integer, primary_key=True)
+    ranch_id = db.Column(db.Integer, db.ForeignKey('ranches.id'), nullable=False)
     full_name = db.Column(db.String, nullable=False)
     hourly_rate = db.Column(db.Float, nullable=False)
     able_to_spray = db.Column(db.Boolean, default=False)
@@ -93,7 +94,7 @@ def load_json():
     # (json key, Model)  — order is FK-safe: parents before children
     PLAN = [
         ('users', Users), ('almonds', Almonds), ('products', Products),
-        ('workers', Workers), ('ranches', Ranches), ('field_blocks', Field_blocks),
+        ('ranches', Ranches), ('workers', Workers), ('field_blocks', Field_blocks),
         ('inventory', Inventories), ('field_plantings', Field_plantings),
         ('crews', Crews), ('crew_members', Crew_members),
         ('chem_applications', Chem_applications),
