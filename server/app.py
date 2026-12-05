@@ -5,6 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from flask_admin import Admin
 from flask_admin.contrib.sqla import ModelView
 import os
+import math
 from flask_cors import CORS
 # import bcrypt #used for hashing passwords
 
@@ -535,6 +536,132 @@ def get_applications(ranch_id):
             'reentry_hrs': round(chem_app.reentry_interval / 3600, 2),
         })
     return jsonify(result), 200
+
+# Ranch workers
+@app.route('/workers/<int:ranch_id>', methods=['POST'])
+def add_worker(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return {'error': 'Ranch not found'}, 404
+
+    data = request.get_json()
+
+    full_name = data.get('full_name')
+    if not isinstance(full_name, str) or not full_name.strip():
+        return {'error': 'full_name must be a non-empty string'}, 400
+    full_name = full_name.strip()
+
+    if 'hourly_rate' not in data or data['hourly_rate'] is None:
+        return {'error': 'hourly_rate is required'}, 400
+    raw_rate = data['hourly_rate']
+    if isinstance(raw_rate, bool):
+        return {'error': 'hourly_rate must be a valid number'}, 400
+    try:
+        hourly_rate = float(raw_rate)
+    except (TypeError, ValueError):
+        return {'error': 'hourly_rate must be a valid number'}, 400
+    if not math.isfinite(hourly_rate) or hourly_rate < 0:
+        return {'error': 'hourly_rate must be a non-negative number'}, 400
+
+    able_to_spray = False
+    if 'able_to_spray' in data and data['able_to_spray'] is not None:
+        if not isinstance(data['able_to_spray'], bool):
+            return {'error': 'able_to_spray must be a boolean'}, 400
+        able_to_spray = data['able_to_spray']
+
+    worker = Workers(ranch_id=ranch_id, full_name=full_name, hourly_rate=hourly_rate, able_to_spray=able_to_spray)
+    try:
+        db.session.add(worker)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to add worker'}, 500
+
+    return jsonify({
+        'id': worker.id,
+        'ranch_id': worker.ranch_id,
+        'full_name': worker.full_name,
+        'hourly_rate': worker.hourly_rate,
+        'able_to_spray': worker.able_to_spray,
+    }), 201
+
+@app.route('/workers/<int:worker_id>', methods=['PUT', 'PATCH'])
+def update_worker(worker_id):
+    worker = db.session.get(Workers, worker_id)
+    if worker is None:
+        return {'error': 'Worker not found'}, 404
+
+    data = request.get_json()
+
+    updated = False
+
+    if 'full_name' in data:
+        full_name = data['full_name']
+        if not isinstance(full_name, str) or not full_name.strip():
+            return {'error': 'full_name must be a non-empty string'}, 400
+        worker.full_name = full_name.strip()
+        updated = True
+
+    if 'hourly_rate' in data:
+        raw_rate = data['hourly_rate']
+        if raw_rate is None or isinstance(raw_rate, bool):
+            return {'error': 'hourly_rate must be a valid number'}, 400
+        try:
+            hourly_rate = float(raw_rate)
+        except (TypeError, ValueError):
+            return {'error': 'hourly_rate must be a valid number'}, 400
+        if not math.isfinite(hourly_rate) or hourly_rate < 0:
+            return {'error': 'hourly_rate must be a non-negative number'}, 400
+        worker.hourly_rate = hourly_rate
+        updated = True
+
+    if 'able_to_spray' in data:
+        if not isinstance(data['able_to_spray'], bool):
+            return {'error': 'able_to_spray must be a boolean'}, 400
+        worker.able_to_spray = data['able_to_spray']
+        updated = True
+
+    if not updated:
+        return {'error': 'No valid fields provided to update'}, 400
+
+    try:
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to update worker'}, 500
+
+    return jsonify({
+        'id': worker.id,
+        'ranch_id': worker.ranch_id,
+        'full_name': worker.full_name,
+        'hourly_rate': worker.hourly_rate,
+        'able_to_spray': worker.able_to_spray,
+    }), 200
+
+@app.route('/workers/<int:worker_id>', methods=['DELETE'])
+def delete_worker(worker_id):
+    worker = db.session.get(Workers, worker_id)
+    if worker is None:
+        return {'error': 'Worker not found'}, 404
+
+    try:
+        crew_members = db.session.scalars(select(Crew_members).where(Crew_members.worker_id == worker_id)).all()
+        for cm in crew_members:
+            apps = db.session.scalars(select(Chem_applications).where(Chem_applications.crew_member_id == cm.id)).all()
+            for app_row in apps:
+                db.session.delete(app_row)
+            db.session.delete(cm)
+
+        db.session.delete(worker)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to delete worker'}, 500
+
+    return jsonify({'message': 'Worker deleted', 'id': worker_id}), 200
+
+
+
 
 def main():
     with app.app_context():
