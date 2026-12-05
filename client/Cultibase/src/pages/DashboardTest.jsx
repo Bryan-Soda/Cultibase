@@ -15,7 +15,7 @@ import {
   Agriculture,
   Inventory2,
   Groups,
-  LocalFlorist,
+  // LocalFlorist,
   Refresh,
 } from '@mui/icons-material';
 
@@ -26,7 +26,7 @@ import InventoryTable from '../components/InventoryTable';
 import FieldBlocksTable from '../components/FieldBlocksTable';
 import WorkersList from '../components/WorkersList';
 import ProfitRankingTable from '../components/ProfitRankingTable';
-import AlmondVarietiesTable from '../components/AlmondVarietiesTable';
+// import AlmondVarietiesTable from '../components/AlmondVarietiesTable';
 import CrewsTable from '../components/CrewsTable';
 import RecentApplicationsTable from '../components/RecentApplicationsTable';
 
@@ -335,12 +335,12 @@ const DashboardTest = () => {
       icon: <Groups />,
       color: '#6a1b9a',
     },
-    {
-      label: 'Almond Varieties',
-      value: almondVarieties.length,
-      icon: <LocalFlorist />,
-      color: '#c62828',
-    },
+    // {
+    //   label: 'Almond Varieties',
+    //   value: almondVarieties.length,
+    //   icon: <LocalFlorist />,
+    //   color: '#c62828',
+    // },
   ];
 
   return (
@@ -348,7 +348,7 @@ const DashboardTest = () => {
       {/* ── Top Nav ── */}
       <Navbar
         ranchName={ranchInfo?.ranch_name || 'Cultibase'}
-        userName={ownerDisplayName}
+        userName={("Masquerading as: " + ownerDisplayName)}
         onLogout={handleLogout}
       />
 
@@ -471,7 +471,7 @@ const DashboardTest = () => {
             </Box>
 
             {/* ── Almond Varieties ── */}
-            <AlmondVarietiesTable varieties={almondVarieties} />
+            {/* <AlmondVarietiesTable varieties={almondVarieties} /> */}
 
             {/* ── Crews ── */}
             <CrewsTable

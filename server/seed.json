@@ -209,6 +209,13 @@
       "email": "mthompson@gmail.com",
       "role": "Owner",
       "password": "Spring2025!"
+    },
+    {
+      "id": 31,
+      "full_name": "Bryan Soto",
+      "email": "admin@mail.com",
+      "role": "Admin",
+      "password": "123"
     }
   ],
   "ranches": [

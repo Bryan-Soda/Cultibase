@@ -53,6 +53,8 @@ const Login = () => {
 
       if (data.role === 'Owner') {
         navigate('/owner');
+      } else if (data.role === 'Admin') {
+        navigate('/dashboard-test');
       }
     } catch (err) {
       console.error('API_ERROR', err);

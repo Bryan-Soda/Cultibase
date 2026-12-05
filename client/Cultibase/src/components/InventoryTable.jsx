@@ -24,9 +24,9 @@ import { Add, Edit, Delete } from '@mui/icons-material';
 import ConfirmDeleteDialog from './ConfirmDeleteDialog';
 
 const statusChip = (stock, threshold) => {
-  if (stock < threshold) return <Chip label="Critical" color="error" size="small" />;
-  if (stock < threshold * 1.1) return <Chip label="Low" color="warning" size="small" />;
-  return <Chip label="Healthy" color="success" size="small" />;
+  if (stock < threshold) return <Chip label="Critically Low" color="error" size="small" />;
+  if (stock < threshold * 1.1) return <Chip label="Running Low" color="warning" size="small" />;
+  return <Chip label="Well-Stocked" color="success" size="small" />;
 };
 
 /**
@@ -156,8 +156,8 @@ const InventoryTable = ({
             <TableRow>
               <TableCell>Product</TableCell>
               <TableCell>Category</TableCell>
-              <TableCell align="right">Stock</TableCell>
-              <TableCell align="right">Threshold</TableCell>
+              <TableCell align="center">Stock</TableCell>
+              {/* <TableCell align="right">Threshold</TableCell> */}
               <TableCell align="center">Status</TableCell>
               {canModify && <TableCell align="right">Actions</TableCell>}
             </TableRow>
@@ -179,9 +179,9 @@ const InventoryTable = ({
                   <TableCell align="right">
                     {row.current_stock} {row.unit}
                   </TableCell>
-                  <TableCell align="right">
+                  {/* <TableCell align="right">
                     {row.threshold} {row.unit}
-                  </TableCell>
+                  </TableCell> */}
                   <TableCell align="center">
                     {statusChip(Number(row.current_stock), Number(row.threshold))}
                   </TableCell>
