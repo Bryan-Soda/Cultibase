@@ -660,6 +660,183 @@ def delete_worker(worker_id):
 
     return jsonify({'message': 'Worker deleted', 'id': worker_id}), 200
 
+# Fields
+@app.route('/fields/<int:ranch_id>', methods=['POST'])
+def add_field(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return {'error': 'Ranch not found'}, 404
+
+    data = request.get_json()
+
+    if 'acreage' not in data or data['acreage'] is None:
+        return {'error': 'acreage is required'}, 400
+    raw_acreage = data['acreage']
+    if isinstance(raw_acreage, bool):
+        return {'error': 'acreage must be a valid number'}, 400
+    try:
+        acreage = round(float(raw_acreage), 2)
+    except (TypeError, ValueError):
+        return {'error': 'acreage must be a valid number'}, 400
+    if not math.isfinite(acreage) or acreage <= 0:
+        return {'error': 'acreage must be greater than 0'}, 400
+
+    if 'managers_id' in data:
+        raw_manager_id = data['managers_id']
+    elif 'manager_id' in data:
+        raw_manager_id = data['manager_id']
+    else:
+        return {'error': 'manager_id is required'}, 400
+
+    if raw_manager_id is None or isinstance(raw_manager_id, bool):
+        return {'error': 'manager_id must be an integer'}, 400
+    if isinstance(raw_manager_id, float) and not raw_manager_id.is_integer():
+        return {'error': 'manager_id must be an integer'}, 400
+    try:
+        manager_id = int(raw_manager_id)
+    except (TypeError, ValueError):
+        return {'error': 'manager_id must be an integer'}, 400
+
+    manager = db.session.get(Users, manager_id)
+    if manager is None:
+        return {'error': 'Manager not found'}, 404
+    if manager.role != 'Manager':
+        return {'error': 'Assigned user must have the Manager role'}, 400
+
+    field = Field_blocks(acreage=acreage, ranch_id=ranch_id, managers_id=manager_id,)
+    try:
+        db.session.add(field)
+        db.session.flush()
+
+        all_fields = db.session.scalars(select(Field_blocks).where(Field_blocks.ranch_id == ranch_id)).all()
+        total_acreage = 0.0
+        for f in all_fields:
+            total_acreage += float(f.acreage)
+        ranch.total_acreage = round(total_acreage, 2)
+
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to add field'}, 500
+
+    return jsonify({
+        'id': field.id,
+        'ranch_id': field.ranch_id,
+        'acreage': float(field.acreage),
+        'manager_id': field.managers_id,
+        'manager': manager.full_name,
+    }), 201
+
+
+@app.route('/fields/<int:field_id>', methods=['PUT', 'PATCH'])
+def update_field(field_id):
+    field = db.session.get(Field_blocks, field_id)
+    if field is None:
+        return {'error': 'Field not found'}, 404
+
+    data = request.get_json()
+
+    updated = False
+
+    if 'acreage' in data:
+        raw_acreage = data['acreage']
+        if raw_acreage is None or isinstance(raw_acreage, bool):
+            return {'error': 'acreage must be a valid number'}, 400
+        try:
+            acreage = round(float(raw_acreage), 2)
+        except (TypeError, ValueError):
+            return {'error': 'acreage must be a valid number'}, 400
+        if not math.isfinite(acreage) or acreage <= 0:
+            return {'error': 'acreage must be greater than 0'}, 400
+        field.acreage = acreage
+        updated = True
+
+    if 'managers_id' in data or 'manager_id' in data:
+        raw_manager_id = data['managers_id'] if 'managers_id' in data else data['manager_id']
+        if raw_manager_id is None or isinstance(raw_manager_id, bool):
+            return {'error': 'manager_id must be an integer'}, 400
+        if isinstance(raw_manager_id, float) and not raw_manager_id.is_integer():
+            return {'error': 'manager_id must be an integer'}, 400
+        try:
+            manager_id = int(raw_manager_id)
+        except (TypeError, ValueError):
+            return {'error': 'manager_id must be an integer'}, 400
+
+        manager = db.session.get(Users, manager_id)
+        if manager is None:
+            return {'error': 'Manager not found'}, 404
+        if manager.role != 'Manager':
+            return {'error': 'Assigned user must have the Manager role'}, 400
+        field.managers_id = manager_id
+        updated = True
+
+    if not updated:
+        return {'error': 'No valid fields provided to update'}, 400
+
+    try:
+        db.session.flush()
+        ranch = db.session.get(Ranches, field.ranch_id)
+        if ranch is not None:
+            all_fields = db.session.scalars(select(Field_blocks).where(Field_blocks.ranch_id == field.ranch_id)).all()
+            total_acreage = 0.0
+            for f in all_fields:
+                total_acreage += float(f.acreage)
+            ranch.total_acreage = round(total_acreage, 2)
+
+        manager = db.session.get(Users, field.managers_id)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to update field'}, 500
+
+    return jsonify({
+        'id': field.id,
+        'ranch_id': field.ranch_id,
+        'acreage': float(field.acreage),
+        'manager_id': field.managers_id,
+        'manager': manager.full_name if manager is not None else None,
+    }), 200
+
+
+@app.route('/fields/<int:field_id>', methods=['DELETE'])
+def delete_field(field_id):
+    field = db.session.get(Field_blocks, field_id)
+    if field is None:
+        return {'error': 'Field not found'}, 404
+
+    ranch_id = field.ranch_id
+    try:
+        plantings = db.session.scalars(select(Field_plantings).where(Field_plantings.field_id == field_id)).all()
+        for planting in plantings:
+            db.session.delete(planting)
+
+        crews = db.session.scalars(select(Crews).where(Crews.field_id == field_id)).all()
+        for crew in crews:
+            crew_members = db.session.scalars(select(Crew_members).where(Crew_members.crew_id == crew.id)).all()
+            for cm in crew_members:
+                apps = db.session.scalars(select(Chem_applications).where(Chem_applications.crew_member_id == cm.id)).all()
+                for app_row in apps:
+                    db.session.delete(app_row)
+                db.session.delete(cm)
+            db.session.delete(crew)
+
+        db.session.delete(field)
+        db.session.flush()
+
+        ranch = db.session.get(Ranches, ranch_id)
+        if ranch is not None:
+            remaining_fields = db.session.scalars(select(Field_blocks).where(Field_blocks.ranch_id == ranch_id)).all()
+            total_acreage = 0.0
+            for f in remaining_fields:
+                total_acreage += float(f.acreage)
+            ranch.total_acreage = round(total_acreage, 2)
+
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to delete field'}, 500
+
+    return jsonify({'message': 'Field deleted', 'id': field_id}), 200
 
 
 
