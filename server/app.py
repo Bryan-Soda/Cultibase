@@ -154,7 +154,7 @@ def get_ranch(user_id):
         'location': ranch.location , 
         'total_acreage': ranch.total_acreage}), 200
 
-@app.route('/planted-info/<int:field_id>', method=['GET'])
+@app.route('/planted-info/<int:field_id>', methods=['GET'])
 def get_planted_info(field_id):
     
     field = db.session.get(Field_blocks, field_id)
@@ -311,7 +311,7 @@ def get_crews(ranch_id):
             .join(Users, Users.id == Crews.supervisor_id)
             .where(Field_blocks.ranch_id == ranch_id)
             .order_by(Crews.work_date.desc(), Crews.id.desc()))
-    crew_rows = db.session.execute(stmt)
+    crew_rows = db.session.execute(stmt).all()
     crew_ids = []
     members_by_crew = {}
     for crew, supervisor in crew_rows:
@@ -336,16 +336,16 @@ def get_crews(ranch_id):
     result = []
     for crew, supervisor in crew_rows:
         data = members_by_crew.get(crew.id, [])
-        membes_names = []
-        for m in membes_names:
-            membes_names.append(member['full_name'])
+        members_names = []
+        for m in data:
+            members_names.append(m['full_name'])
         result.append({
             'id': crew.id,
             'supervisor_id': supervisor.id,
             'supervisor': supervisor.full_name,
             'field_id': crew.field_id,
             'work_date': crew.work_date,
-            'members': membes_names,
+            'members': members_names,
             'member_details': data
         })
     return jsonify(result), 200
@@ -534,7 +534,7 @@ def get_applications(ranch_id):
             'reentry_interval': chem_app.reentry_interval,
             'reentry_hrs': round(chem_app.reentry_interval / 3600, 2),
         })
-
+    return jsonify(result), 200
 
 def main():
     with app.app_context():
