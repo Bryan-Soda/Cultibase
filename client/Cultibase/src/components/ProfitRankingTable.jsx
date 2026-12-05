@@ -30,17 +30,27 @@ const ProfitRankingTable = ({ rankings = [] }) => (
           </TableRow>
         </TableHead>
         <TableBody>
-          {rankings.map((r) => (
-            <TableRow key={r.field_block_id} hover>
-              <TableCell>
-                <Chip label={`#${r.profit_rank}`} color={rankColor(r.profit_rank)} size="small" />
-              </TableCell>
-              <TableCell>Block {r.field_block_id}</TableCell>
-              <TableCell align="right">
-                ${r.projected_profit.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+          {rankings.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={3} align="center">
+                <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
+                  No field planting profit projections yet.
+                </Typography>
               </TableCell>
             </TableRow>
-          ))}
+          ) : (
+            rankings.map((r) => (
+              <TableRow key={r.field_block_id} hover>
+                <TableCell>
+                  <Chip label={`#${r.profit_rank}`} color={rankColor(r.profit_rank)} size="small" />
+                </TableCell>
+                <TableCell>Block {r.field_block_id}</TableCell>
+                <TableCell align="right">
+                  ${Number(r.projected_profit ?? 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                </TableCell>
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
     </TableContainer>

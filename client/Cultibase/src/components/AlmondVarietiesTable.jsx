@@ -24,16 +24,30 @@ const AlmondVarietiesTable = ({ varieties = [] }) => (
           </TableRow>
         </TableHead>
         <TableBody>
-          {varieties.map((v) => (
-            <TableRow key={v.id} hover>
-              <TableCell>{v.variety_name}</TableCell>
-              <TableCell align="right">{v.est_yield_lbs_per_acre.toLocaleString()}</TableCell>
-              <TableCell align="right">${v.est_profit_per_lb.toFixed(2)}</TableCell>
-              <TableCell align="right">
-                ${(v.est_yield_lbs_per_acre * v.est_profit_per_lb).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+          {varieties.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={4} align="center">
+                <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
+                  No almond varieties found.
+                </Typography>
               </TableCell>
             </TableRow>
-          ))}
+          ) : (
+            varieties.map((v) => {
+              const yieldPerAcre = Number(v.est_yield_lbs_per_acre ?? 0);
+              const profitPerLb = Number(v.est_profit_per_lb ?? 0);
+              return (
+                <TableRow key={v.id} hover>
+                  <TableCell>{v.variety_name}</TableCell>
+                  <TableCell align="right">{yieldPerAcre.toLocaleString()}</TableCell>
+                  <TableCell align="right">${profitPerLb.toFixed(2)}</TableCell>
+                  <TableCell align="right">
+                    ${(yieldPerAcre * profitPerLb).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  </TableCell>
+                </TableRow>
+              );
+            })
+          )}
         </TableBody>
       </Table>
     </TableContainer>

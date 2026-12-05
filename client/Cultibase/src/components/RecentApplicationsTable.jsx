@@ -26,22 +26,32 @@ const RecentApplicationsTable = ({ applications = [] }) => (
           </TableRow>
         </TableHead>
         <TableBody>
-          {applications.map((a) => (
-            <TableRow key={a.id} hover>
-              <TableCell>{a.date}</TableCell>
-              <TableCell>{a.product}</TableCell>
-              <TableCell>{a.applicant}</TableCell>
-              <TableCell>Block {a.field_id}</TableCell>
-              <TableCell align="right">{a.amount}</TableCell>
-              <TableCell align="center">
-                <Chip
-                  label={`${a.reentry_hrs}h`}
-                  size="small"
-                  color={a.reentry_hrs >= 24 ? 'warning' : 'default'}
-                />
+          {applications.length === 0 ? (
+            <TableRow>
+              <TableCell colSpan={6} align="center">
+                <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
+                  No recent chemical applications.
+                </Typography>
               </TableCell>
             </TableRow>
-          ))}
+          ) : (
+            applications.map((a) => (
+              <TableRow key={a.id} hover>
+                <TableCell>{a.date}</TableCell>
+                <TableCell>{a.product}</TableCell>
+                <TableCell>{a.applicant}</TableCell>
+                <TableCell>Block {a.field_id}</TableCell>
+                <TableCell align="right">{a.amount}</TableCell>
+                <TableCell align="center">
+                  <Chip
+                    label={`${a.reentry_hrs}h`}
+                    size="small"
+                    color={a.reentry_hrs >= 24 ? 'warning' : 'default'}
+                  />
+                </TableCell>
+              </TableRow>
+            ))
+          )}
         </TableBody>
       </Table>
     </TableContainer>
