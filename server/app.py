@@ -289,11 +289,7 @@ def get_ranch_summary(ranch_id):
     inventory_stmt = (select(func.count(Inventories.id)).where(Inventories.ranch_id == ranch_id))
     inventory_count = db.session.scalar(inventory_stmt)
 
-    worker_stmt =  (select(func.count(func.distinct(Workers.id)))
-                    .join(Crew_members, Crew_members.worker_id == Workers.id)
-                    .join(Crews, Crews.id == Crew_members.crew_id)
-                    .join(Field_blocks, Field_blocks.id == Crews.field_id)
-                    .where(Field_blocks.ranch_id == ranch_id))
+    worker_stmt = (select(func.count(Workers.id)).where(Workers.ranch_id == ranch_id))
     worker_count = db.session.scalar(worker_stmt)
 
     crew_stmt = (select(func.count(Crews.id))
@@ -417,14 +413,14 @@ def get_inventory(ranch_id):
             threshold = float(inv.threshold)
         else:
             threshold = 0.0
-        
+
         if curr_stock < threshold:
             stock_status = 'Critically Low Stock'
         elif curr_stock < threshold * 1.1:
             stock_status = 'Low Stock'
         else:
             stock_status = 'Well-stocked'
-        
+
         result.append({
             'id': inv.id,
             'product_id': product.id,
@@ -477,11 +473,7 @@ def get_workers(ranch_id):
         return {'error': 'Ranch not found'}, 404
     
     stmt = (select(Workers)
-            .join(Crew_members, Crew_members.worker_id == Workers.id)
-            .join(Crews, Crews.id == Crew_members.crew_id)
-            .join(Field_blocks, Field_blocks.id == Crews.field_id)
-            .where(Field_blocks.ranch_id == ranch_id)
-            .distinct()
+            .where(Workers.ranch_id == ranch_id)
             .order_by(Workers.id)
     )
 
@@ -1070,7 +1062,6 @@ def update_field_planting(planting_id):
         'est_profit_per': float(almond.est_profit_per_lb) if almond is not None else None,
     }), 200
 
-
 @app.route('/field-plantings/<int:planting_id>', methods=['DELETE'])
 def delete_field_planting(planting_id):
     planting = db.session.get(Field_plantings, planting_id)
@@ -1086,6 +1077,456 @@ def delete_field_planting(planting_id):
 
     return jsonify({'message': 'Field planting deleted', 'id': planting_id}), 200
 
+
+# Inventory
+@app.route('/inventory/<int:ranch_id>', methods=['POST'])
+def add_inventory_item(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return {'error': 'Ranch not found'}, 404
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {'error': 'JSON body is required'}, 400
+
+    if 'product_id' not in data or data['product_id'] is None:
+        return {'error': 'product_id is required'}, 400
+    raw_product_id = data['product_id']
+    try:
+        product_id = int(raw_product_id)
+    except (TypeError, ValueError):
+        return {'error': 'product_id must be an integer'}, 400
+
+    product = db.session.get(Products, product_id)
+    if product is None:
+        return {'error': 'Product not found'}, 404
+
+    if 'current_stock' not in data or data['current_stock'] is None:
+        return {'error': 'current_stock is required'}, 400
+    raw_stock = data['current_stock']
+    try:
+        current_stock = round(float(raw_stock), 2)
+    except (TypeError, ValueError):
+        return {'error': 'current_stock must be a valid number'}, 400
+    if current_stock < 0:
+        return {'error': 'current_stock must be a non-negative number'}, 400
+
+    threshold = 0.0
+    if 'threshold' in data and data['threshold'] is not None:
+        raw_threshold = data['threshold']
+        if isinstance(raw_threshold, bool):
+            return {'error': 'threshold must be a valid number'}, 400
+        try:
+            threshold = float(raw_threshold)
+        except (TypeError, ValueError):
+            return {'error': 'threshold must be a valid number'}, 400
+        if threshold < 0:
+            return {'error': 'threshold must be a non-negative number'}, 400
+
+    inv = Inventories(
+        ranch_id=ranch_id,
+        product_id=product_id,
+        current_stock=current_stock,
+        threshold=threshold,
+    )
+    try:
+        db.session.add(inv)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to add inventory item'}, 500
+
+    curr_stock = float(inv.current_stock) if inv.current_stock is not None else 0.0
+    inv_threshold = float(inv.threshold) if inv.threshold is not None else 0.0
+    if curr_stock < inv_threshold:
+        stock_status = 'Critically Low Stock'
+    elif curr_stock < inv_threshold * 1.1:
+        stock_status = 'Low Stock'
+    else:
+        stock_status = 'Well-stocked'
+
+    return jsonify({
+        'id': inv.id,
+        'product_id': product.id,
+        'product_name': product.product_name,
+        'category': product.category,
+        'current_stock': curr_stock,
+        'threshold': inv_threshold,
+        'unit': product.unit_of_measure,
+        'unit_cost': float(product.unit_cost),
+        'stock_status': stock_status,
+    }), 201
+
+@app.route('/inventory/<int:inventory_id>', methods=['PUT', 'PATCH'])
+def update_inventory_item(inventory_id):
+    inv = db.session.get(Inventories, inventory_id)
+    if inv is None:
+        return {'error': 'Inventory item not found'}, 404
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {'error': 'JSON body is required'}, 400
+
+    updated = False
+
+    if 'product_id' in data:
+        raw_product_id = data['product_id']
+        try:
+            product_id = int(raw_product_id)
+        except (TypeError, ValueError):
+            return {'error': 'product_id must be an integer'}, 400
+        if db.session.get(Products, product_id) is None:
+            return {'error': 'Product not found'}, 404
+        inv.product_id = product_id
+        updated = True
+
+    if 'current_stock' in data:
+        raw_stock = data['current_stock']
+        try:
+            current_stock = round(float(raw_stock), 2)
+        except (TypeError, ValueError):
+            return {'error': 'current_stock must be a valid number'}, 400
+        if current_stock < 0:
+            return {'error': 'current_stock must be a non-negative number'}, 400
+        inv.current_stock = current_stock
+        updated = True
+
+    if 'threshold' in data:
+        raw_threshold = data['threshold']
+        try:
+            threshold = float(raw_threshold)
+        except (TypeError, ValueError):
+            return {'error': 'threshold must be a valid number'}, 400
+        if threshold < 0:
+            return {'error': 'threshold must be a non-negative number'}, 400
+        inv.threshold = threshold
+        updated = True
+
+    if not updated:
+        return {'error': 'No valid fields provided to update'}, 400
+
+    try:
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to update inventory item'}, 500
+
+    product = db.session.get(Products, inv.product_id)
+    curr_stock = float(inv.current_stock) if inv.current_stock is not None else 0.0
+    inv_threshold = float(inv.threshold) if inv.threshold is not None else 0.0
+    if curr_stock < inv_threshold:
+        stock_status = 'Critically Low Stock'
+    elif curr_stock < inv_threshold * 1.1:
+        stock_status = 'Low Stock'
+    else:
+        stock_status = 'Well-stocked'
+
+    return jsonify({
+        'id': inv.id,
+        'product_id': product.id,
+        'product_name': product.product_name,
+        'category': product.category,
+        'current_stock': curr_stock,
+        'threshold': inv_threshold,
+        'unit': product.unit_of_measure,
+        'unit_cost': float(product.unit_cost),
+        'stock_status': stock_status,
+    }), 200
+
+@app.route('/inventory/<int:inventory_id>', methods=['DELETE'])
+def delete_inventory_item(inventory_id):
+    inv = db.session.get(Inventories, inventory_id)
+    if inv is None:
+        return {'error': 'Inventory item not found'}, 404
+
+    try:
+        apps = db.session.scalars(
+            select(Chem_applications).where(Chem_applications.inventory_id == inventory_id)
+        ).all()
+        for app_row in apps:
+            db.session.delete(app_row)
+        db.session.delete(inv)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to delete inventory item'}, 500
+
+    return jsonify({'message': 'Inventory item deleted', 'id': inventory_id}), 200
+
+
+# Crews
+@app.route('/crews/<int:ranch_id>', methods=['POST'])
+def add_crew(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return {'error': 'Ranch not found'}, 404
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {'error': 'JSON body is required'}, 400
+
+    if 'field_id' not in data or data['field_id'] is None:
+        return {'error': 'field_id is required'}, 400
+    raw_field_id = data['field_id']
+    try:
+        field_id = int(raw_field_id)
+    except (TypeError, ValueError):
+        return {'error': 'field_id must be an integer'}, 400
+
+    field = db.session.get(Field_blocks, field_id)
+    if field is None:
+        return {'error': 'Field not found'}, 404
+    if field.ranch_id != ranch_id:
+        return {'error': 'Field does not belong to this ranch'}, 400
+
+    if 'supervisor_id' not in data or data['supervisor_id'] is None:
+        return {'error': 'supervisor_id is required'}, 400
+    raw_supervisor_id = data['supervisor_id']
+    try:
+        supervisor_id = int(raw_supervisor_id)
+    except (TypeError, ValueError):
+        return {'error': 'supervisor_id must be an integer'}, 400
+
+    supervisor = db.session.get(Users, supervisor_id)
+    if supervisor is None:
+        return {'error': 'Supervisor not found'}, 404
+    if supervisor.role != 'Supervisor':
+        return {'error': 'Assigned user must have the Supervisor role'}, 400
+
+    raw_work_date = data.get('work_date')
+    if raw_work_date is None:
+        work_date = None
+    else:
+        trimmed = raw_work_date.strip()
+        work_date = trimmed if trimmed else None
+
+    worker_ids = []
+    if 'worker_ids' in data and data['worker_ids'] is not None:
+        raw_worker_ids = data['worker_ids']
+        seen = set()
+        for raw_wid in raw_worker_ids:
+            try:
+                wid = int(raw_wid)
+            except (TypeError, ValueError):
+                return {'error': 'worker_ids items must be an integer'}, 400
+            if wid not in seen:
+                seen.add(wid)
+                worker_ids.append(wid)
+        if worker_ids:
+            workers = db.session.scalars(select(Workers).where(Workers.id.in_(worker_ids))).all()
+            workers_by_id = {w.id: w for w in workers}
+            for wid in worker_ids:
+                worker = workers_by_id.get(wid)
+                if worker is None:
+                    return {'error': f'Worker {wid} not found'}, 404
+                if worker.ranch_id != ranch_id:
+                    return {'error': f'Worker {wid} does not belong to this ranch'}, 400
+
+    crew = Crews(
+        supervisor_id=supervisor_id,
+        field_id=field_id,
+        work_date=work_date,
+    )
+    try:
+        db.session.add(crew)
+        db.session.flush()
+        for wid in worker_ids:
+            db.session.add(Crew_members(worker_id=wid, crew_id=crew.id))
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to add crew'}, 500
+
+    member_rows = db.session.execute(select(Crew_members, Workers)
+                                    .join(Workers, Workers.id == Crew_members.worker_id)
+                                    .where(Crew_members.crew_id == crew.id)
+                                    .order_by(Crew_members.id)
+    )
+    member_details = []
+    member_names = []
+    for cm, worker in member_rows:
+        member_names.append(worker.full_name)
+        member_details.append({
+            'crew_member_id': cm.id,
+            'worker_id': worker.id,
+            'full_name': worker.full_name,
+            'hourly_rate': worker.hourly_rate,
+            'able_to_spray': worker.able_to_spray,
+            'hours_worked': cm.hours_worked,
+            'hours_approved_status': cm.hours_approved_status,
+        })
+
+    return jsonify({
+        'id': crew.id,
+        'supervisor_id': supervisor.id,
+        'supervisor': supervisor.full_name,
+        'field_id': crew.field_id,
+        'work_date': crew.work_date,
+        'members': member_names,
+        'member_details': member_details,
+    }), 201
+
+@app.route('/crews/<int:crew_id>', methods=['PUT', 'PATCH'])
+def update_crew(crew_id):
+    crew = db.session.get(Crews, crew_id)
+    if crew is None:
+        return {'error': 'Crew not found'}, 404
+
+    current_field = db.session.get(Field_blocks, crew.field_id)
+    if current_field is None:
+        return {'error': 'Field not found'}, 404
+    ranch_id = current_field.ranch_id
+
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {'error': 'JSON body is required'}, 400
+
+    updated = False
+
+    if 'field_id' in data:
+        raw_field_id = data['field_id']
+        try:
+            field_id = int(raw_field_id)
+        except (TypeError, ValueError):
+            return {'error': 'field_id must be an integer'}, 400
+        target_field = db.session.get(Field_blocks, field_id)
+        if target_field is None:
+            return {'error': 'Field not found'}, 404
+        if target_field.ranch_id != ranch_id:
+            return {'error': 'Field does not belong to this ranch'}, 400
+        crew.field_id = field_id
+        updated = True
+
+    if 'supervisor_id' in data:
+        raw_supervisor_id = data['supervisor_id']
+        try:
+            supervisor_id = int(raw_supervisor_id)
+        except (TypeError, ValueError):
+            return {'error': 'supervisor_id must be an integer'}, 400
+        supervisor = db.session.get(Users, supervisor_id)
+        if supervisor is None:
+            return {'error': 'Supervisor not found'}, 404
+        if supervisor.role != 'Supervisor':
+            return {'error': 'Assigned user must have the Supervisor role'}, 400
+        crew.supervisor_id = supervisor_id
+        updated = True
+
+    if 'work_date' in data:
+        raw_work_date = data['work_date']
+        if raw_work_date is None:
+            crew.work_date = None
+        else:
+            trimmed = raw_work_date.strip()
+            crew.work_date = trimmed if trimmed else None
+        updated = True
+
+    new_worker_ids = None
+    if 'worker_ids' in data:
+        raw_worker_ids = data['worker_ids']
+        seen = set()
+        new_worker_ids = []
+        for raw_wid in raw_worker_ids:
+            try:
+                wid = int(raw_wid)
+            except (TypeError, ValueError):
+                return {'error': 'worker_ids items must be an integer'}, 400
+            if wid not in seen:
+                seen.add(wid)
+                new_worker_ids.append(wid)
+        if new_worker_ids:
+            workers = db.session.scalars(select(Workers).where(Workers.id.in_(new_worker_ids))).all()
+            workers_by_id = {w.id: w for w in workers}
+            for wid in new_worker_ids:
+                worker = workers_by_id.get(wid)
+                if worker is None:
+                    return {'error': f'Worker {wid} not found'}, 404
+                if worker.ranch_id != ranch_id:
+                    return {'error': f'Worker {wid} does not belong to this ranch'}, 400
+        updated = True
+
+    if not updated:
+        return {'error': 'No valid fields provided to update'}, 400
+
+    try:
+        if new_worker_ids is not None:
+            existing_members = db.session.scalars(
+                select(Crew_members).where(Crew_members.crew_id == crew_id)
+            ).all()
+            existing_by_worker = {cm.worker_id: cm for cm in existing_members}
+            desired_set = set(new_worker_ids)
+
+            for cm in existing_members:
+                if cm.worker_id not in desired_set:
+                    apps = db.session.scalars(
+                        select(Chem_applications).where(Chem_applications.crew_member_id == cm.id)
+                    ).all()
+                    for app_row in apps:
+                        db.session.delete(app_row)
+                    db.session.delete(cm)
+
+            for wid in new_worker_ids:
+                if wid not in existing_by_worker:
+                    db.session.add(Crew_members(worker_id=wid, crew_id=crew_id))
+
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to update crew'}, 500
+
+    supervisor = db.session.get(Users, crew.supervisor_id)
+    member_rows = db.session.execute(select(Crew_members, Workers)
+                                    .join(Workers, Workers.id == Crew_members.worker_id)
+                                    .where(Crew_members.crew_id == crew.id)
+                                    .order_by(Crew_members.id)
+    )
+    member_details = []
+    member_names = []
+    for cm, worker in member_rows:
+        member_names.append(worker.full_name)
+        member_details.append({
+            'crew_member_id': cm.id,
+            'worker_id': worker.id,
+            'full_name': worker.full_name,
+            'hourly_rate': worker.hourly_rate,
+            'able_to_spray': worker.able_to_spray,
+            'hours_worked': cm.hours_worked,
+            'hours_approved_status': cm.hours_approved_status,
+        })
+
+    return jsonify({
+        'id': crew.id,
+        'supervisor_id': supervisor.id,
+        'supervisor': supervisor.full_name,
+        'field_id': crew.field_id,
+        'work_date': crew.work_date,
+        'members': member_names,
+        'member_details': member_details,
+    }), 200
+
+@app.route('/crews/<int:crew_id>', methods=['DELETE'])
+def delete_crew(crew_id):
+    crew = db.session.get(Crews, crew_id)
+    if crew is None:
+        return {'error': 'Crew not found'}, 404
+
+    try:
+        crew_members = db.session.scalars(
+            select(Crew_members).where(Crew_members.crew_id == crew_id)
+        ).all()
+        for cm in crew_members:
+            apps = db.session.scalars(
+                select(Chem_applications).where(Chem_applications.crew_member_id == cm.id)
+            ).all()
+            for app_row in apps:
+                db.session.delete(app_row)
+            db.session.delete(cm)
+        db.session.delete(crew)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to delete crew'}, 500
+
+    return jsonify({'message': 'Crew deleted', 'id': crew_id}), 200
 
 def main():
     with app.app_context():
