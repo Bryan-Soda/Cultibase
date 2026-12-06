@@ -485,7 +485,7 @@ const DashboardTest = () => {
             />
 
             {/* ── Recent Applications ── */}
-            <RecentApplicationsTable applications={recentApplications} />
+            {/* <RecentApplicationsTable applications={recentApplications} /> */}
           </>
         )}
       </Box>
