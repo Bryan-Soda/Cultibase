@@ -572,6 +572,41 @@ def get_applications(ranch_id):
         })
     return jsonify(result), 200
 
+@app.route('/admin/stock-alerts/<int:user_id>', methods=['GET'])
+def get_admin_low_stock_alerts(user_id):
+    user = db.session.get(Users, user_id)
+    if user is None:
+        return {'error': 'User not found'}, 404
+    if user.role != 'Admin':
+        return {'error': 'Unauthorized access: Admin role required'}, 403
+
+    stmt = (select(Users.id.label('owner_id'), Ranches.id.label('ranch_id'), Ranches.ranch_name, Users.full_name, Users.email, func.count(Inventories.id).label('low_stock_count'),)
+            .join(Ranches, Ranches.owner_id == Users.id)
+            .join(Inventories, Inventories.ranch_id == Ranches.id)
+            .where(Inventories.current_stock < Inventories.threshold)
+            .group_by(Users.id, Ranches.id, Ranches.ranch_name, Users.full_name, Users.email)
+            .order_by(Users.id, Ranches.id)
+    )
+
+    try:
+        rows = db.session.execute(stmt)
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Query failed'}, 500
+
+    result = []
+    for r in rows:
+        {
+            'owner_id': r.owner_id,
+            'ranch_id': r.ranch_id,
+            'ranch_name': r.ranch_name,
+            'full_name': r.full_name,
+            'email': r.email,
+            'low_stock_count': r.low_stock_count,
+        }
+        
+    return jsonify(result), 200
+
 # Ranch workers
 @app.route('/workers/<int:ranch_id>', methods=['POST'])
 def add_worker(ranch_id):
