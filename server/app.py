@@ -1,7 +1,7 @@
 from flask import Flask, jsonify, request, render_template
 from flask_sqlalchemy import SQLAlchemy
-from sqlalchemy import select, func, text, table, column
-from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import select, func, text, table, column, except_
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from flask_admin import Admin
 from flask_admin.contrib.sqla import ModelView
 import os
@@ -572,6 +572,57 @@ def get_applications(ranch_id):
         })
     return jsonify(result), 200
 
+
+@app.route('/active-fields/<int:ranch_id>', methods=['GET'])
+def get_active_fields(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return {'error': 'Ranch not found'}, 404
+
+    crew_exists = select(1).where(Crews.field_id == Field_blocks.id).exists()
+    stmt = (select(Field_blocks, Users.full_name.label('manager'))
+            .join(Users, Users.id == Field_blocks.managers_id)
+            .where(Field_blocks.ranch_id == ranch_id, crew_exists)
+            .order_by(Field_blocks.id)
+    )
+    rows = db.session.execute(stmt)
+    result = []
+    for field, manager_name in rows:
+        result.append({
+            'field_block_id': field.id,
+            'ranch_id': field.ranch_id,
+            'acreage': float(field.acreage),
+            'manager_id': field.managers_id,
+            'manager': manager_name,
+        })
+    return jsonify(result), 200
+
+
+@app.route('/unplanted-almonds/<int:ranch_id>', methods=['GET'])
+def get_unplanted_almonds(ranch_id):
+    ranch = db.session.get(Ranches, ranch_id)
+    if ranch is None:
+        return {'error': 'Ranch not found'}, 404
+
+    all_almonds = select(Almonds.id, Almonds.variety_name, Almonds.est_yield_lbs_per_acre, Almonds.est_profit_per_lb,)
+    planted_almonds = ( select(Almonds.id, Almonds.variety_name, Almonds.est_yield_lbs_per_acre, Almonds.est_profit_per_lb,)
+                        .join(Field_plantings, Field_plantings.almond_id == Almonds.id)
+                        .join(Field_blocks, Field_blocks.id == Field_plantings.field_id)
+                        .where(Field_blocks.ranch_id == ranch_id)
+    )
+    stmt = except_(all_almonds, planted_almonds).order_by(text('id'))
+    rows = db.session.execute(stmt)
+    result = []
+    for r in rows:
+        result.append({
+            'id': r.id,
+            'variety_name': r.variety_name,
+            'est_yield_lbs_per_acre': float(r.est_yield_lbs_per_acre),
+            'est_profit_per_lb': float(r.est_profit_per_lb),
+        })
+    return jsonify(result), 200
+
+
 @app.route('/admin/stock-alerts/<int:user_id>', methods=['GET'])
 def get_admin_low_stock_alerts(user_id):
     user = db.session.get(Users, user_id)
@@ -596,16 +647,158 @@ def get_admin_low_stock_alerts(user_id):
 
     result = []
     for r in rows:
-        {
+        result.append({
             'owner_id': r.owner_id,
             'ranch_id': r.ranch_id,
             'ranch_name': r.ranch_name,
             'full_name': r.full_name,
             'email': r.email,
             'low_stock_count': r.low_stock_count,
-        }
+        })
         
     return jsonify(result), 200
+
+
+@app.route('/admin/ranches/<int:user_id>', methods=['GET'])
+def get_admin_ranches(user_id):
+    user = db.session.get(Users, user_id)
+    if user is None:
+        return {'error': 'User not found'}, 404
+    if user.role != 'Admin':
+        return {'error': 'Unauthorized access: Admin role required'}, 403
+
+    try:
+        ranch_rows = db.session.execute(
+            select(Ranches, Users)
+            .join(Users, Users.id == Ranches.owner_id)
+            .order_by(Ranches.id)
+        ).all()
+
+        field_counts = dict(
+            db.session.execute(
+                select(Field_blocks.ranch_id, func.count(Field_blocks.id))
+                .group_by(Field_blocks.ranch_id)
+            ).all()
+        )
+        worker_counts = dict(
+            db.session.execute(
+                select(Workers.ranch_id, func.count(Workers.id))
+                .group_by(Workers.ranch_id)
+            ).all()
+        )
+        low_stock_counts = dict(
+            db.session.execute(
+                select(Inventories.ranch_id, func.count(Inventories.id))
+                .where(Inventories.current_stock < Inventories.threshold)
+                .group_by(Inventories.ranch_id)
+            ).all()
+        )
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Query failed'}, 500
+
+    result = []
+    for ranch, owner in ranch_rows:
+        result.append({
+            'ranch_id': ranch.id,
+            'ranch_name': ranch.ranch_name,
+            'location': ranch.location,
+            'total_acreage': ranch.total_acreage if ranch.total_acreage is not None else 0.0,
+            'owner_id': owner.id,
+            'owner_name': owner.full_name,
+            'owner_email': owner.email,
+            'field_block_count': field_counts.get(ranch.id, 0),
+            'worker_count': worker_counts.get(ranch.id, 0),
+            'low_stock_count': low_stock_counts.get(ranch.id, 0),
+        })
+
+    return jsonify(result), 200
+
+
+@app.route('/admin/users/<int:user_id>', methods=['GET'])
+def get_admin_users(user_id):
+    user = db.session.get(Users, user_id)
+    if user is None:
+        return {'error': 'User not found'}, 404
+    if user.role != 'Admin':
+        return {'error': 'Unauthorized access: Admin role required'}, 403
+
+    try:
+        users = db.session.scalars(select(Users).order_by(Users.id)).all()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Query failed'}, 500
+
+    return jsonify([
+        {
+            'id': u.id,
+            'full_name': u.full_name,
+            'email': u.email,
+            'role': u.role,
+        }
+        for u in users
+    ]), 200
+
+
+# Users
+@app.route('/users/<int:user_id>', methods=['POST'])
+def create_user(user_id):
+    owner = db.session.get(Users, user_id)
+    if owner is None:
+        return {'error': 'User not found'}, 404
+    if owner.role != 'Owner':
+        return {'error': 'Unauthorized access: Owner role required'}, 403
+
+    data = request.get_json(silent=True)
+
+    full_name = data.get('full_name')
+    if not full_name.strip():
+        return {'error': 'full_name must be a non-empty string'}, 400
+    full_name = full_name.strip()
+
+    email = data.get('email')
+    if not email.strip():
+        return {'error': 'email must be a non-empty string'}, 400
+    email = email.strip()
+    if '@' not in email or email.startswith('@') or email.endswith('@'):
+        return {'error': 'email must be a valid email address'}, 400
+
+    raw_role = data.get('role')
+    if not raw_role.strip():
+        return {'error': 'role is required'}, 400
+    role_map = {'supervisor': 'Supervisor','manager': 'Manager',}
+    role = role_map.get(raw_role.strip().lower())
+    if role is None:
+        return {'error': role_error_msg}, 400
+
+    password = data.get('password')
+    if not password.strip():
+        return {'error': 'password must be a non-empty string'}, 400
+
+    existing_user = db.session.scalar(select(Users).where(func.lower(Users.email) == email.lower()))
+    if existing_user is not None:
+        return {'error': 'A user with this email already exists'}, 409
+
+    new_user = Users(
+        full_name=full_name,
+        email=email,
+        role=role,
+        password=password,
+    )
+    try:
+        db.session.add(new_user)
+        db.session.commit()
+    except SQLAlchemyError:
+        db.session.rollback()
+        return {'error': 'Failed to create user'}, 500
+
+    return jsonify({
+        'id': new_user.id,
+        'full_name': new_user.full_name,
+        'email': new_user.email,
+        'role': new_user.role,
+    }), 201
+
 
 # Ranch workers
 @app.route('/workers/<int:ranch_id>', methods=['POST'])
