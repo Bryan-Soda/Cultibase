@@ -19,8 +19,19 @@ import {
   MenuItem,
   Alert,
   Tooltip,
+  Chip,
+  CircularProgress,
+  Divider,
 } from '@mui/material';
-import { Add, Edit, Delete, LocalFlorist } from '@mui/icons-material';
+import {
+  Add,
+  Edit,
+  Delete,
+  LocalFlorist,
+  OpenInFull,
+  CloseFullscreen,
+  FilterList,
+} from '@mui/icons-material';
 import ConfirmDeleteDialog from './ConfirmDeleteDialog';
 import FieldPlantingsDialog from './FieldPlantingsDialog';
 
@@ -36,6 +47,10 @@ import FieldPlantingsDialog from './FieldPlantingsDialog';
  *   onAddPlanting     — async (fieldId, payload) => void
  *   onUpdatePlanting  — async (plantingId, payload) => void
  *   onDeletePlanting  — async (plantingId) => void
+ *   ranchId           — current ranch ID (used by maximized extra tools)
+ *   isMaximized       — boolean whether widget is maximized
+ *   onToggleMaximize  — () => void
+ *   onLoadActiveFields — async (ranchId) => Array (Query 23)
  */
 const FieldBlocksTable = ({
   blocks = [],
@@ -48,6 +63,10 @@ const FieldBlocksTable = ({
   onAddPlanting,
   onUpdatePlanting,
   onDeletePlanting,
+  ranchId,
+  isMaximized = false,
+  onToggleMaximize,
+  onLoadActiveFields,
 }) => {
   const canModify = Boolean(onAdd || onUpdate || onDelete || onLoadPlantings);
 
@@ -63,6 +82,51 @@ const FieldBlocksTable = ({
   const [deleteError, setDeleteError] = useState('');
 
   const [plantingsField, setPlantingsField] = useState(null);
+
+  const [activeOnly, setActiveOnly] = useState(false);
+  const [activeFields, setActiveFields] = useState(null);
+  const [activeLoading, setActiveLoading] = useState(false);
+  const [activeError, setActiveError] = useState('');
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const handleToggleActiveOnly = async (nextActiveOnly) => {
+    setActiveOnly(nextActiveOnly);
+    setActiveError('');
+    if (!nextActiveOnly || !onLoadActiveFields || !ranchId) return;
+
+    setActiveLoading(true);
+    try {
+      const data = await onLoadActiveFields(ranchId);
+      setActiveFields(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setActiveError(err.message || 'Failed to load active field blocks.');
+    } finally {
+      setActiveLoading(false);
+    }
+  };
+
+  const handleRefreshActiveFields = async () => {
+    if (!onLoadActiveFields || !ranchId) return;
+    setActiveLoading(true);
+    setActiveError('');
+    try {
+      const data = await onLoadActiveFields(ranchId);
+      setActiveFields(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setActiveError(err.message || 'Failed to load active field blocks.');
+    } finally {
+      setActiveLoading(false);
+    }
+  };
+
+  const handleMaximizeClick = () => {
+    if (isMaximized) {
+      setActiveOnly(false);
+      setActiveError('');
+      setSearchQuery('');
+    }
+    if (onToggleMaximize) onToggleMaximize();
+  };
 
   const openAddDialog = () => {
     setEditingBlock(null);
@@ -133,24 +197,142 @@ const FieldBlocksTable = ({
     ? String(managerId)
     : '';
 
+  const totalRanchAcreage = blocks.reduce((sum, b) => sum + Number(b.acreage ?? 0), 0);
+
+  const activeFieldIds = activeFields
+    ? new Set(activeFields.map((af) => af.field_block_id))
+    : new Set(blocks.filter((b) => Number(b.crewCount ?? 0) > 0).map((b) => b.id));
+
+  const visibleBlocks = blocks.filter((b) => {
+    if (isMaximized && activeOnly) {
+      if (activeFields) {
+        if (!activeFieldIds.has(b.id)) return false;
+      } else if (Number(b.crewCount ?? 0) <= 0) {
+        return false;
+      }
+    }
+    if (isMaximized && searchQuery.trim()) {
+      const q = searchQuery.trim().toLowerCase();
+      const matchesId = String(b.id).includes(q);
+      const matchesManager = String(b.manager || '').toLowerCase().includes(q);
+      if (!matchesId && !matchesManager) return false;
+    }
+    return true;
+  });
+
+  const shownAcreage = visibleBlocks.reduce((sum, b) => sum + Number(b.acreage ?? 0), 0);
+
   return (
     <Paper sx={{ overflow: 'hidden' }}>
-      <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <Box sx={{ p: 2, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}>
         <Typography variant="h6" sx={{ fontWeight: 600 }}>
           Field Blocks
         </Typography>
-        {onAdd && (
-          <Button
-            size="small"
-            variant="contained"
-            startIcon={<Add />}
-            onClick={openAddDialog}
-            sx={{ bgcolor: '#2e7d32', '&:hover': { bgcolor: '#1b5e20' } }}
-          >
-            Add Field
-          </Button>
-        )}
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          {onAdd && (
+            <Button
+              size="small"
+              variant="contained"
+              startIcon={<Add />}
+              onClick={openAddDialog}
+              sx={{ bgcolor: '#2e7d32', '&:hover': { bgcolor: '#1b5e20' } }}
+            >
+              Add Field
+            </Button>
+          )}
+          {onToggleMaximize && (
+            <Tooltip title={isMaximized ? 'Minimize widget' : 'Maximize widget'}>
+              <IconButton
+                size="small"
+                aria-label={isMaximized ? 'minimize field blocks widget' : 'maximize field blocks widget'}
+                onClick={handleMaximizeClick}
+              >
+                {isMaximized ? <CloseFullscreen fontSize="small" /> : <OpenInFull fontSize="small" />}
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
       </Box>
+
+      {isMaximized && (
+        <>
+          <Divider />
+          <Box
+            sx={{
+              p: 2,
+              bgcolor: '#fafafa',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 1.5,
+            }}
+          >
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 1.5,
+              }}
+            >
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+                <Button
+                  size="small"
+                  variant={!activeOnly ? 'contained' : 'outlined'}
+                  onClick={() => handleToggleActiveOnly(false)}
+                >
+                  All Field Blocks ({blocks.length})
+                </Button>
+                {onLoadActiveFields && (
+                  <Button
+                    size="small"
+                    variant={activeOnly ? 'contained' : 'outlined'}
+                    color="success"
+                    startIcon={<FilterList />}
+                    onClick={() => handleToggleActiveOnly(true)}
+                    disabled={activeLoading || !ranchId}
+                  >
+                    Active Fields Only (With Crews)
+                  </Button>
+                )}
+                {activeOnly && onLoadActiveFields && (
+                  <Button
+                    size="small"
+                    variant="text"
+                    onClick={handleRefreshActiveFields}
+                    disabled={activeLoading || !ranchId}
+                  >
+                    Refresh Active
+                  </Button>
+                )}
+                {activeLoading && <CircularProgress size={18} />}
+              </Box>
+
+              <TextField
+                size="small"
+                label="Search block # or manager"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                sx={{ minWidth: 220, bgcolor: 'white' }}
+              />
+            </Box>
+
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap', alignItems: 'center' }}>
+              <Chip label={`Showing: ${visibleBlocks.length} block${visibleBlocks.length === 1 ? '' : 's'}`} size="small" />
+              <Chip label={`Shown Acreage: ${shownAcreage.toFixed(2)} ac`} size="small" variant="outlined" />
+              <Chip
+                label={`Active Blocks: ${activeFieldIds.size}`}
+                size="small"
+                color="success"
+                variant="outlined"
+              />
+            </Box>
+
+            {activeError && <Alert severity="error">{activeError}</Alert>}
+          </Box>
+          <Divider />
+        </>
+      )}
 
       <TableContainer>
         <Table size="small">
@@ -159,66 +341,84 @@ const FieldBlocksTable = ({
               <TableCell>Block #</TableCell>
               <TableCell>Manager</TableCell>
               <TableCell align="right">Acreage</TableCell>
+              {isMaximized && <TableCell align="right">Share of Ranch</TableCell>}
               <TableCell align="right">Crews</TableCell>
+              {isMaximized && <TableCell>Crew Status</TableCell>}
               {canModify && <TableCell align="right">Actions</TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
-            {blocks.length === 0 ? (
+            {visibleBlocks.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={canModify ? 5 : 4} align="center">
+                <TableCell colSpan={(canModify ? 5 : 4) + (isMaximized ? 2 : 0)} align="center">
                   <Typography variant="body2" color="text.secondary" sx={{ py: 2 }}>
-                    No field blocks found.
+                    {activeOnly ? 'No active field blocks with assigned crews.' : 'No field blocks found.'}
                   </Typography>
                 </TableCell>
               </TableRow>
             ) : (
-              blocks.map((b) => (
-                <TableRow key={b.id} hover>
-                  <TableCell>{b.id}</TableCell>
-                  <TableCell>{b.manager}</TableCell>
-                  <TableCell align="right">{b.acreage}</TableCell>
-                  <TableCell align="right">{b.crewCount}</TableCell>
-                  {canModify && (
-                    <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
-                      {onLoadPlantings && (
-                        <Tooltip title="Manage Almond Plantings">
+              visibleBlocks.map((b) => {
+                const isActive = activeFieldIds.has(b.id);
+                const pct = totalRanchAcreage > 0
+                  ? ((Number(b.acreage ?? 0) / totalRanchAcreage) * 100).toFixed(1)
+                  : '0.0';
+                return (
+                  <TableRow key={b.id} hover>
+                    <TableCell>{b.id}</TableCell>
+                    <TableCell>{b.manager}</TableCell>
+                    <TableCell align="right">{b.acreage}</TableCell>
+                    {isMaximized && <TableCell align="right">{pct}%</TableCell>}
+                    <TableCell align="right">{b.crewCount}</TableCell>
+                    {isMaximized && (
+                      <TableCell>
+                        <Chip
+                          label={isActive ? 'Active' : 'No Crews'}
+                          color={isActive ? 'success' : 'default'}
+                          size="small"
+                        />
+                      </TableCell>
+                    )}
+                    {canModify && (
+                      <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                        {onLoadPlantings && (
+                          <Tooltip title="Manage Almond Plantings">
+                            <IconButton
+                              size="small"
+                              color="success"
+                              aria-label={`manage plantings for block ${b.id}`}
+                              onClick={() => setPlantingsField(b)}
+                            >
+                              <LocalFlorist fontSize="small" />
+                            </IconButton>
+                          </Tooltip>
+                        )}
+                        {onUpdate && (
                           <IconButton
                             size="small"
-                            color="success"
-                            aria-label={`manage plantings for block ${b.id}`}
-                            onClick={() => setPlantingsField(b)}
+                            aria-label={`edit block ${b.id}`}
+                            onClick={() => openEditDialog(b)}
                           >
-                            <LocalFlorist fontSize="small" />
+                            <Edit fontSize="small" />
                           </IconButton>
-                        </Tooltip>
-                      )}
-                      {onUpdate && (
-                        <IconButton
-                          size="small"
-                          aria-label={`edit block ${b.id}`}
-                          onClick={() => openEditDialog(b)}
-                        >
-                          <Edit fontSize="small" />
-                        </IconButton>
-                      )}
-                      {onDelete && (
-                        <IconButton
-                          size="small"
-                          color="error"
-                          aria-label={`delete block ${b.id}`}
-                          onClick={() => {
-                            setDeleteError('');
-                            setDeleteTarget(b);
-                          }}
-                        >
-                          <Delete fontSize="small" />
-                        </IconButton>
-                      )}
-                    </TableCell>
-                  )}
-                </TableRow>
-              ))
+                        )}
+                        {onDelete && (
+                          <IconButton
+                            size="small"
+                            color="error"
+                            aria-label={`delete block ${b.id}`}
+                            onClick={() => {
+                              setDeleteError('');
+                              setDeleteTarget(b);
+                            }}
+                          >
+                            <Delete fontSize="small" />
+                          </IconButton>
+                        )}
+                      </TableCell>
+                    )}
+                  </TableRow>
+                );
+              })
             )}
           </TableBody>
         </Table>

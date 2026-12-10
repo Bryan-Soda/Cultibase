@@ -37,6 +37,29 @@ export const getAlmonds = () => requestJson('/almonds');
 export const getProfitRanking = (ranchId) => requestJson(`/profit-ranking/${ranchId}`);
 export const getApplications = (ranchId) => requestJson(`/applications/${ranchId}`);
 export const getFieldPlantings = (fieldId) => requestJson(`/planted-info/${fieldId}`);
+export const getActiveFields = (ranchId) => requestJson(`/active-fields/${ranchId}`);
+export const getUnplantedAlmonds = (ranchId) => requestJson(`/unplanted-almonds/${ranchId}`);
+export const getInventoryByCategory = (ranchId, category) =>
+  requestJson(`/inventory-by-category/${ranchId}?category=${encodeURIComponent(category)}`);
+
+// ── Users ──
+
+export const inviteUser = (ownerId, payload) =>
+  requestJson(`/users/${ownerId}`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+
+// ── Admin endpoints ──
+
+export const getAdminStockAlerts = (userId) => requestJson(`/admin/stock-alerts/${userId}`);
+export const getAdminRanches = (userId) => requestJson(`/admin/ranches/${userId}`);
+export const getAdminUsers = (userId) => requestJson(`/admin/users/${userId}`);
+export const createAdminUser = (userId, payload) =>
+  requestJson(`/admin/users/${userId}`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 
 // ── Workers CRUD ──
 

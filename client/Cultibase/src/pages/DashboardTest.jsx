@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Box,
   Typography,
@@ -17,6 +17,9 @@ import {
   Groups,
   // LocalFlorist,
   Refresh,
+  AdminPanelSettings,
+  ArrowBack,
+  PersonAdd,
 } from '@mui/icons-material';
 
 // ── Components ──
@@ -26,8 +29,9 @@ import InventoryTable from '../components/InventoryTable';
 import FieldBlocksTable from '../components/FieldBlocksTable';
 import WorkersList from '../components/WorkersList';
 import ProfitRankingTable from '../components/ProfitRankingTable';
-// import AlmondVarietiesTable from '../components/AlmondVarietiesTable';
+import AlmondVarietiesTable from '../components/AlmondVarietiesTable';
 import CrewsTable from '../components/CrewsTable';
+import InviteUserDialog from '../components/InviteUserDialog';
 import RecentApplicationsTable from '../components/RecentApplicationsTable';
 
 // ── API ──
@@ -43,6 +47,10 @@ import {
   getProfitRanking,
   getApplications,
   getFieldPlantings,
+  getActiveFields,
+  getUnplantedAlmonds,
+  getInventoryByCategory,
+  inviteUser,
   addWorker,
   updateWorker,
   deleteWorker,
@@ -62,7 +70,11 @@ import {
 
 const DEFAULT_OWNER_ID = '3';
 
-const getInitialOwnerId = () => {
+const getInitialOwnerId = (searchParams) => {
+  const paramId = searchParams?.get('ownerId');
+  if (paramId && Number.isInteger(Number(paramId)) && Number(paramId) > 0) {
+    return String(Number(paramId));
+  }
   const storedRole = localStorage.getItem('role');
   const storedId = localStorage.getItem('userId');
   if (storedRole === 'Owner' && storedId && Number.isInteger(Number(storedId))) {
@@ -73,9 +85,10 @@ const getInitialOwnerId = () => {
 
 const DashboardTest = () => {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [ownerUserId, setOwnerUserId] = useState(getInitialOwnerId);
-  const [ownerInput, setOwnerInput] = useState(getInitialOwnerId);
+  const [ownerUserId, setOwnerUserId] = useState(() => getInitialOwnerId(searchParams));
+  const [ownerInput, setOwnerInput] = useState(() => getInitialOwnerId(searchParams));
 
   const [ranchInfo, setRanchInfo] = useState(null);
   const [fieldBlocks, setFieldBlocks] = useState([]);
@@ -91,6 +104,9 @@ const DashboardTest = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState({ open: false, message: '', severity: 'success' });
+  const [maximizedWidget, setMaximizedWidget] = useState(null);
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [invitedStaff, setInvitedStaff] = useState([]);
 
   const showToast = (message, severity = 'success') => {
     setToast({ open: true, message, severity });
@@ -188,6 +204,7 @@ const DashboardTest = () => {
     setLoading(true);
     setError('');
     setOwnerUserId(String(parsed));
+    setSearchParams({ ownerId: String(parsed) });
   };
 
   const handleLogout = () => {
@@ -208,17 +225,32 @@ const DashboardTest = () => {
     return `Owner #${ownerUserId}`;
   }, [staff, ownerUserId]);
 
+  const combinedStaff = useMemo(() => {
+    const byId = new Map();
+    staff.forEach((s) => byId.set(s.id, s));
+    invitedStaff.forEach((s) => {
+      if (!byId.has(s.id)) byId.set(s.id, s);
+    });
+    return Array.from(byId.values());
+  }, [staff, invitedStaff]);
+
   const managers = useMemo(
-    () => staff.filter((s) => s.role === 'Manager'),
-    [staff],
+    () => combinedStaff.filter((s) => s.role === 'Manager'),
+    [combinedStaff],
   );
 
   const supervisors = useMemo(
-    () => staff.filter((s) => s.role === 'Supervisor'),
-    [staff],
+    () => combinedStaff.filter((s) => s.role === 'Supervisor'),
+    [combinedStaff],
   );
 
   // ── Mutation handlers ──
+
+  const handleInviteUser = async (payload) => {
+    const created = await inviteUser(ownerUserId, payload);
+    setInvitedStaff((prev) => [...prev, created]);
+    showToast(`Invited ${created.full_name} as ${created.role} (ID: ${created.id}).`);
+  };
 
   const handleAddWorker = async (payload) => {
     await addWorker(ranchId, payload);
@@ -349,6 +381,28 @@ const DashboardTest = () => {
       <Navbar
         ranchName={ranchInfo?.ranch_name || 'Cultibase'}
         userName={("Masquerading as: " + ownerDisplayName)}
+        actions={
+          <>
+            <Button
+              color="inherit"
+              size="small"
+              variant="outlined"
+              startIcon={<PersonAdd />}
+              onClick={() => setInviteOpen(true)}
+            >
+              Invite
+            </Button>
+            <Button
+              color="inherit"
+              size="small"
+              variant="outlined"
+              startIcon={<AdminPanelSettings />}
+              onClick={() => navigate('/admin')}
+            >
+              Admin Page
+            </Button>
+          </>
+        }
         onLogout={handleLogout}
       />
 
@@ -421,6 +475,83 @@ const DashboardTest = () => {
           <Box sx={{ display: 'flex', justifyContent: 'center', py: 8 }}>
             <CircularProgress />
           </Box>
+        ) : maximizedWidget === 'inventory' ? (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                Focused Widget — Inventory
+              </Typography>
+            </Box>
+            <InventoryTable
+              key={`inventory-max-${ranchId}`}
+              items={inventoryItems}
+              products={products}
+              onAdd={ranchId ? handleAddInventory : undefined}
+              onUpdate={ranchId ? handleUpdateInventory : undefined}
+              onDelete={ranchId ? handleDeleteInventory : undefined}
+              ranchId={ranchId}
+              isMaximized
+              onToggleMaximize={() => setMaximizedWidget(null)}
+              onLoadByCategory={getInventoryByCategory}
+            />
+          </Box>
+        ) : maximizedWidget === 'fields' ? (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                Focused Widget — Field Blocks
+              </Typography>
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<ArrowBack />}
+                onClick={() => setMaximizedWidget(null)}
+              >
+                Back to Dashboard
+              </Button>
+            </Box>
+            <FieldBlocksTable
+              key={`fields-max-${ranchId}`}
+              blocks={fieldBlocks}
+              managers={managers}
+              almonds={almondVarieties}
+              onAdd={ranchId ? handleAddField : undefined}
+              onUpdate={ranchId ? handleUpdateField : undefined}
+              onDelete={ranchId ? handleDeleteField : undefined}
+              onLoadPlantings={getFieldPlantings}
+              onAddPlanting={ranchId ? handleAddPlanting : undefined}
+              onUpdatePlanting={ranchId ? handleUpdatePlanting : undefined}
+              onDeletePlanting={ranchId ? handleDeletePlanting : undefined}
+              ranchId={ranchId}
+              isMaximized
+              onToggleMaximize={() => setMaximizedWidget(null)}
+              onLoadActiveFields={getActiveFields}
+            />
+          </Box>
+        ) : maximizedWidget === 'almonds' ? (
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 600 }}>
+                Focused Widget — Almond Varieties
+              </Typography>
+              <Button
+                variant="outlined"
+                size="small"
+                startIcon={<ArrowBack />}
+                onClick={() => setMaximizedWidget(null)}
+              >
+                Back to Dashboard
+              </Button>
+            </Box>
+            <AlmondVarietiesTable
+              key={`almonds-${ranchId}`}
+              varieties={almondVarieties}
+              ranchId={ranchId}
+              isMaximized
+              onToggleMaximize={() => setMaximizedWidget(null)}
+              onLoadUnplantedAlmonds={getUnplantedAlmonds}
+            />
+          </Box>
         ) : (
           <>
             {/* ── Stat cards ── */}
@@ -432,11 +563,15 @@ const DashboardTest = () => {
             <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
               <Box sx={{ flex: '2 1 500px' }}>
                 <InventoryTable
+                  key={`inventory-${ranchId}`}
                   items={inventoryItems}
                   products={products}
                   onAdd={ranchId ? handleAddInventory : undefined}
                   onUpdate={ranchId ? handleUpdateInventory : undefined}
                   onDelete={ranchId ? handleDeleteInventory : undefined}
+                  ranchId={ranchId}
+                  onToggleMaximize={() => setMaximizedWidget('inventory')}
+                  onLoadByCategory={getInventoryByCategory}
                 />
               </Box>
               <Box sx={{ flex: '1 1 280px' }}>
@@ -453,6 +588,7 @@ const DashboardTest = () => {
             <Box sx={{ display: 'flex', gap: 3, flexWrap: 'wrap' }}>
               <Box sx={{ flex: '1 1 400px' }}>
                 <FieldBlocksTable
+                  key={`fields-${ranchId}`}
                   blocks={fieldBlocks}
                   managers={managers}
                   almonds={almondVarieties}
@@ -463,6 +599,9 @@ const DashboardTest = () => {
                   onAddPlanting={ranchId ? handleAddPlanting : undefined}
                   onUpdatePlanting={ranchId ? handleUpdatePlanting : undefined}
                   onDeletePlanting={ranchId ? handleDeletePlanting : undefined}
+                  ranchId={ranchId}
+                  onToggleMaximize={() => setMaximizedWidget('fields')}
+                  onLoadActiveFields={getActiveFields}
                 />
               </Box>
               <Box sx={{ flex: '1 1 400px' }}>
@@ -471,7 +610,13 @@ const DashboardTest = () => {
             </Box>
 
             {/* ── Almond Varieties ── */}
-            {/* <AlmondVarietiesTable varieties={almondVarieties} /> */}
+            <AlmondVarietiesTable
+              key={`almonds-${ranchId}`}
+              varieties={almondVarieties}
+              ranchId={ranchId}
+              onToggleMaximize={() => setMaximizedWidget('almonds')}
+              onLoadUnplantedAlmonds={getUnplantedAlmonds}
+            />
 
             {/* ── Crews ── */}
             <CrewsTable
@@ -489,6 +634,12 @@ const DashboardTest = () => {
           </>
         )}
       </Box>
+
+      <InviteUserDialog
+        open={inviteOpen}
+        onClose={() => setInviteOpen(false)}
+        onInvite={handleInviteUser}
+      />
 
       <Snackbar
         open={toast.open}
